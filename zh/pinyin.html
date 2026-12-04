@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pinyin &amp; thanh điệu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261204b">
+</head>
+<body>
+  <header class="hero">
+    <nav class="langSwitch" aria-label="Chọn ngôn ngữ">
+      <a href="../index.html" class="home" aria-label="Trang chủ">⌂ Trang chủ</a>
+      <a href="../ja/index.html">日本語 · Tiếng Nhật</a>
+      <a href="index.html" class="active" aria-current="page">中文 · Tiếng Trung</a>
+    </nav>
+    <nav class="courseNav" aria-label="Lộ trình">
+      <a href="index.html">Tổng quan</a>
+      <a href="pinyin.html" class="active" aria-current="page"><b>1</b> Pinyin &amp; thanh điệu</a>
+      <a href="radicals.html"><b>2</b> Bộ thủ</a>
+      <a href="vocab.html"><b>3</b> Bài học &amp; từ vựng</a>
+    </nav>
+    <p class="eyebrow">HSK Standard Course 1 – 2 · Phần 1</p>
+    <h1>Pinyin &amp; thanh điệu</h1>
+    <p>Nền tảng phát âm: 4 thanh và thanh nhẹ, thanh mẫu, vận mẫu, quy tắc viết và biến điệu. Học xong thì luyện tai với các bài nghe bên dưới.</p>
+    <p id="speechWarning" class="hint hidden">⚠️ Trình duyệt này không có giọng đọc tiếng Trung, nên các bài nghe sẽ không phát âm được.</p>
+  </header>
+
+  <main class="layout single">
+    <section class="panel trainer">
+      <div class="tabs">
+        <button class="tab active" data-tab="tones">Thanh điệu</button>
+        <button class="tab" data-tab="chart">Bảng âm</button>
+        <button class="tab" data-tab="rules">Quy tắc</button>
+        <button class="tab" data-tab="listen">Nghe thanh</button>
+        <button class="tab" data-tab="pairs">Phân biệt âm</button>
+        <button class="tab" data-tab="dictation">Nghe &amp; gõ</button>
+      </div>
+
+      <div class="tabBody active" id="tab-tones">
+        <p class="hint">Tiếng Phổ thông có 4 thanh và thanh nhẹ. Thang cao độ 1 (thấp) – 5 (cao). Bấm chữ ví dụ để nghe.</p>
+        <div id="toneCards" class="toneCards"></div>
+        <div class="ruleBox">
+          <h3>Mẹo cho người Việt</h3>
+          <ul>
+            <li><b>Thanh 1</b> giữ cao và phẳng, cao hơn thanh ngang tiếng Việt.</li>
+            <li><b>Thanh 3</b> khi đứng trong câu thường chỉ đọc nửa thấp (21), không cần vòng lên.</li>
+            <li><b>Thanh 4</b> bắt đầu từ cao rồi rơi mạnh, ngắn và dứt khoát.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tabBody" id="tab-chart">
+        <div id="chartBody"></div>
+      </div>
+
+      <div class="tabBody" id="tab-rules">
+        <div class="ruleGrid">
+          <div class="ruleBox">
+            <h3>Đặt dấu thanh</h3>
+            <ul>
+              <li>Có <b>a</b> hoặc <b>e</b> → dấu trên a/e: <i>hǎo, xiè</i>.</li>
+              <li>Có <b>ou</b> → dấu trên o: <i>dōu, gǒu</i>.</li>
+              <li>Còn lại → dấu trên nguyên âm cuối: <i>duì, liù, guó</i>.</li>
+              <li>Thanh nhẹ không có dấu: <i>māma, xièxie</i>.</li>
+            </ul>
+          </div>
+          <div class="ruleBox">
+            <h3>Viết y / w</h3>
+            <ul>
+              <li>i đứng đầu âm tiết → <b>y</b>: i → <i>yi</i>, ia → <i>ya</i>, ie → <i>ye</i>, in → <i>yin</i>.</li>
+              <li>u đứng đầu âm tiết → <b>w</b>: u → <i>wu</i>, uo → <i>wo</i>, uai → <i>wai</i>.</li>
+              <li>ü đứng đầu → <b>yu</b>: ü → <i>yu</i>, üe → <i>yue</i>, üan → <i>yuan</i>.</li>
+            </ul>
+          </div>
+          <div class="ruleBox">
+            <h3>Chữ ü</h3>
+            <ul>
+              <li>Sau <b>j, q, x, y</b>: bỏ hai chấm, viết u nhưng vẫn đọc ü: <i>jù, qù, xué, yú</i>.</li>
+              <li>Sau <b>n, l</b>: giữ hai chấm để phân biệt: <i>nǚ ≠ nǔ, lǜ ≠ lù</i>.</li>
+              <li>Khi gõ trên máy: dùng <code>v</code> thay ü (<code>nv3</code> → nǚ).</li>
+            </ul>
+          </div>
+          <div class="ruleBox">
+            <h3>Viết tắt vần</h3>
+            <ul>
+              <li>iou → <b>iu</b>: <i>liù, jiǔ</i>.</li>
+              <li>uei → <b>ui</b>: <i>duì, guì</i>.</li>
+              <li>uen → <b>un</b>: <i>lùn, chūn</i>.</li>
+              <li>Dấu cách âm <b>'</b> trước âm tiết bắt đầu bằng a/o/e: <i>nǚ'ér, Tiān'ānmén</i>.</li>
+            </ul>
+          </div>
+          <div class="ruleBox">
+            <h3>Biến điệu thanh 3</h3>
+            <ul>
+              <li>3 + 3 → <b>2 + 3</b>: 你好 <i>nǐ hǎo</i> đọc <i>ní hǎo</i>.</li>
+              <li>3 + thanh khác → thanh 3 chỉ đọc nửa thấp: 很多 <i>hěn duō</i>.</li>
+              <li>Khi viết vẫn giữ dấu thanh 3 gốc.</li>
+            </ul>
+          </div>
+          <div class="ruleBox">
+            <h3>Biến điệu 不 và 一</h3>
+            <ul>
+              <li>不 <i>bù</i> + thanh 4 → <b>bú</b>: 不是 <i>bú shì</i>, 不客气 <i>bú kèqi</i>.</li>
+              <li>一 <i>yī</i> + thanh 4 → <b>yí</b>: 一个 <i>yí gè</i>.</li>
+              <li>一 + thanh 1/2/3 → <b>yì</b>: 一起 <i>yìqǐ</i>, 一点儿 <i>yìdiǎnr</i>.</li>
+              <li>一 đứng một mình, đếm số, cuối từ → giữ <i>yī</i>.</li>
+            </ul>
+          </div>
+          <div class="ruleBox">
+            <h3>Âm cuốn lưỡi 儿化</h3>
+            <ul>
+              <li>Thêm <b>r</b> vào cuối âm tiết, uốn lưỡi lên: 哪儿 <i>nǎr</i>, 这儿 <i>zhèr</i>, 一点儿 <i>yìdiǎnr</i>.</li>
+              <li>Hay gặp ở giọng Bắc Kinh.</li>
+            </ul>
+          </div>
+          <div class="ruleBox">
+            <h3>Thanh nhẹ</h3>
+            <ul>
+              <li>Trợ từ: 吗 ma, 呢 ne, 的 de, 了 le, 吧 ba.</li>
+              <li>Âm lặp ở từ chỉ người thân: 爸爸 <i>bàba</i>, 妈妈 <i>māma</i>.</li>
+              <li>Hậu tố: 子 zi, 们 men: 桌子 <i>zhuōzi</i>, 我们 <i>wǒmen</i>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabBody" id="tab-listen">
+        <div class="row">
+          <label>Kiểu bài
+            <select id="tqMode">
+              <option value="one">Một âm tiết (4 thanh)</option>
+              <option value="two">Từ hai âm tiết (có thanh nhẹ)</option>
+            </select>
+          </label>
+          <button id="tqNext" class="ghost">Câu mới</button>
+        </div>
+        <label class="inlineCheck spaced"><input type="checkbox" id="tqShowHanzi"> Hiện chữ Hán</label>
+        <div class="toneStage">
+          <button type="button" id="tqPlay" class="tonePlay" title="Nghe lại (Space)">🔊</button>
+          <div id="tqWord" class="toneWord">…</div>
+          <span id="tqStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="tqStreakCount">0</strong></span>
+        </div>
+        <div id="tqSyllables" class="toneSyllables"></div>
+        <div class="toneActions"><button type="button" id="tqCheck">Kiểm tra</button></div>
+        <p id="tqFeedback" class="feedback"></p>
+        <p class="hint">Phím 1–4 (5 = thanh nhẹ) để chọn, Space nghe lại, Enter kiểm tra / sang câu tiếp.</p>
+      </div>
+
+      <div class="tabBody" id="tab-pairs">
+        <div class="row">
+          <p id="pairWhat" class="pairWhat">…</p>
+          <button id="pairNext" class="ghost">Cặp khác</button>
+        </div>
+        <div class="toneStage">
+          <button type="button" id="pairPlay" class="tonePlay" title="Nghe lại">🔊</button>
+          <span class="pairAsk">Bạn nghe thấy âm nào?</span>
+          <span id="pairStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="pairStreakCount">0</strong></span>
+        </div>
+        <div id="pairOptions" class="optionGrid"></div>
+        <p id="pairFeedback" class="feedback"></p>
+      </div>
+
+      <div class="tabBody" id="tab-dictation">
+        <div class="row">
+          <label>Nội dung
+            <select id="dictMode">
+              <option value="one">Một âm tiết</option>
+              <option value="two">Từ hai âm tiết</option>
+            </select>
+          </label>
+          <button id="dictNext" class="ghost">Câu mới</button>
+        </div>
+        <label class="inlineCheck spaced"><input type="checkbox" id="dictStrict" checked> Bắt buộc đúng thanh điệu</label>
+        <div class="toneStage">
+          <button type="button" id="dictPlay" class="tonePlay" title="Nghe lại">🔊</button>
+          <span class="pairAsk">Nghe và gõ pinyin</span>
+          <span id="dictStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="dictStreakCount">0</strong></span>
+        </div>
+        <form id="dictForm" class="row">
+          <input id="dictAnswer" placeholder="VD: ma3 hoặc mǎ" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <div class="inputActions">
+            <button type="submit">Kiểm tra</button>
+            <button type="button" id="dictReveal" class="ghost">Ra đáp án</button>
+          </div>
+        </form>
+        <p id="dictPreview" class="pinyinPreview"></p>
+        <p id="dictFeedback" class="feedback"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="data.js?v=20261204b"></script>
+  <script src="common.js?v=20261204b"></script>
+  <script src="pinyin.js?v=20261204b"></script>
+</body>
+</html>

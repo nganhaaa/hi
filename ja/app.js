@@ -200,7 +200,25 @@ const refs = {
   typingStrip: document.getElementById("typingStrip"),
   typingInput: document.getElementById("typingInput"),
   typingRestart: document.getElementById("typingRestart"),
-  typingResult: document.getElementById("typingResult")
+  typingResult: document.getElementById("typingResult"),
+  writeChar: document.getElementById("writeChar"),
+  writePrev: document.getElementById("writePrev"),
+  writeNext: document.getElementById("writeNext"),
+  writeRandom: document.getElementById("writeRandom"),
+  writeMode: document.getElementById("writeMode"),
+  writeSize: document.getElementById("writeSize"),
+  writeEraser: document.getElementById("writeEraser"),
+  writeUndo: document.getElementById("writeUndo"),
+  writeClear: document.getElementById("writeClear"),
+  writeBoard: document.getElementById("writeBoard"),
+  writeGuide: document.getElementById("writeGuide"),
+  writeCanvas: document.getElementById("writeCanvas"),
+  writeRomaji: document.getElementById("writeRomaji"),
+  writePeek: document.getElementById("writePeek"),
+  writeHint: document.getElementById("writeHint"),
+  writeGrade: document.getElementById("writeGrade"),
+  writeResult: document.getElementById("writeResult"),
+  writeTally: document.getElementById("writeTally")
 };
 
 // ---------- Alphabet chart ----------
@@ -571,6 +589,7 @@ function refreshPools({ rebuildPicker = true } = {}) {
   state.pools.single = buildSinglePool();
   state.pools.words = buildWordPool();
   updateStats();
+  syncWriteChars();
   renderCurrentTabQuestion();
 }
 
@@ -1049,6 +1068,583 @@ function bindTyping() {
   resetTyping();
 }
 
+// ---------- Handwriting whiteboard ----------
+
+const writer = {
+  chars: [],       // entries from the current filtered pool
+  index: 0,
+  mode: "trace",   // "trace" = faint guide, "recall" = hidden guide
+  size: 12,
+  erasing: false,
+  strokes: [],     // { points: [{x, y, p}], size, erase } in 0..1 board coordinates
+  current: null,
+  ctx: null,
+  graded: 0,
+  correct: 0,
+  grading: false
+};
+
+function syncWriteChars() {
+  const prevId = writer.chars[writer.index]?.id;
+  writer.chars = state.pools.single.length ? state.pools.single : ALL_ENTRIES.filter((e) => e.script === "hiragana");
+  const keep = writer.chars.findIndex((e) => e.id === prevId);
+  writer.index = keep >= 0 ? keep : 0;
+
+  refs.writeChar.replaceChildren(
+    ...writer.chars.map((entry, i) => {
+      const opt = document.createElement("option");
+      opt.value = i;
+      // Romaji only: showing the kana here would give the answer away.
+      opt.textContent = `${entry.answers[0]} · ${entry.script === "hiragana" ? "Hiragana" : "Katakana"}`;
+      return opt;
+    })
+  );
+  showWriteChar(writer.index, keep < 0);
+}
+
+function showWriteChar(i, clearBoard = true) {
+  const n = writer.chars.length;
+  if (!n) return;
+  writer.index = ((i % n) + n) % n;
+  const entry = writer.chars[writer.index];
+  refs.writeChar.value = writer.index;
+  // Hide any revealed/peeked model instantly *before* swapping in the new kana,
+  // otherwise the fade-out transition briefly shows the answer in "Tự viết" mode.
+  const guide = refs.writeGuide;
+  guide.style.transition = "none";
+  guide.classList.remove("reveal", "peek");
+  void guide.offsetWidth;
+  guide.textContent = entry.kana;
+  requestAnimationFrame(() => (guide.style.transition = ""));
+  refs.writeRomaji.textContent = `${entry.answers.join(" / ")} · ${entry.script === "hiragana" ? "Hiragana" : "Katakana"}`;
+  if (clearBoard) {
+    writer.strokes = [];
+    redrawBoard();
+    clearWriteResult();
+  }
+}
+
+function clearWriteResult() {
+  refs.writeResult.replaceChildren();
+  refs.writeResult.classList.remove("ok", "bad");
+  refs.writeGuide.classList.remove("reveal");
+}
+
+function renderWriteTally() {
+  refs.writeTally.textContent = writer.graded
+    ? `Đã chấm ${writer.graded} chữ · Đúng ${writer.correct} (${Math.round((writer.correct / writer.graded) * 100)}%)`
+    : "";
+}
+
+async function gradeWriting() {
+  if (writer.grading) return;
+  const entry = writer.chars[writer.index];
+  const user = shapeFromStrokes(writer.strokes);
+  clearWriteResult();
+  if (!entry || !user || !user.shape) {
+    refs.writeResult.textContent = "Hãy viết chữ lên bảng trước khi chấm.";
+    refs.writeResult.classList.add("bad");
+    return;
+  }
+
+  writer.grading = true;
+  refs.writeGrade.disabled = true;
+  refs.writeGrade.textContent = "Đang chấm…";
+  let r;
+  try {
+    r = await gradeShape(user.shape, user.strokeCount, entry);
+  } finally {
+    writer.grading = false;
+    refs.writeGrade.disabled = false;
+    refs.writeGrade.textContent = "Chấm điểm";
+  }
+
+  writer.graded += 1;
+  if (r.ok) writer.correct += 1;
+  renderWriteTally();
+
+  const expected = r.expectedStrokes.join(" hoặc ");
+  const strokeText = expected ? ` · ${r.strokeCount}/${expected} nét` : "";
+  const parts = [];
+  if (r.ok) {
+    parts.push(`✓ Đúng! ${r.score} điểm${strokeText}`);
+  } else if (r.shapeOk) {
+    parts.push(`✗ Sai số nét: bạn viết ${r.strokeCount} nét, chuẩn là ${expected} nét · ${r.score} điểm`);
+  } else {
+    parts.push(`✗ Chưa đúng · ${r.score} điểm${strokeText}`);
+  }
+  refs.writeResult.replaceChildren(...parts);
+  refs.writeResult.classList.add(r.ok ? "ok" : "bad");
+  // Show the model on top of the writing so the learner can compare.
+  refs.writeGuide.classList.add("reveal");
+}
+
+function setWriteMode(mode) {
+  writer.mode = mode;
+  [...refs.writeMode.children].forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+  refs.writeGuide.classList.toggle("off", mode === "recall");
+  refs.writePeek.classList.toggle("hidden", mode !== "recall");
+  refs.writeHint.textContent = mode === "recall"
+    ? "Nhìn romaji rồi tự viết chữ, bấm Chấm điểm (Enter). Giữ nút \"xem mẫu\" để so sánh."
+    : "Tô theo chữ mờ rồi bấm Chấm điểm (Enter). Cmd/Ctrl+Z để hoàn tác.";
+}
+
+function resizeBoard() {
+  const canvas = refs.writeCanvas;
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width) return;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  writer.ctx = canvas.getContext("2d");
+  redrawBoard();
+}
+
+function drawStroke(ctx, stroke, w) {
+  const pts = stroke.points;
+  if (!pts.length) return;
+  const scale = w / 440; // pen sizes are tuned for a 440px board
+  ctx.globalCompositeOperation = stroke.erase ? "destination-out" : "source-over";
+  ctx.strokeStyle = ctx.fillStyle = "#1e2a2f";
+  ctx.lineCap = ctx.lineJoin = "round";
+
+  if (pts.length === 1) {
+    ctx.beginPath();
+    ctx.arc(pts[0].x * w, pts[0].y * w, (stroke.size * pts[0].p * scale) / 2, 0, Math.PI * 2);
+    ctx.fill();
+    return;
+  }
+  // Smooth with quadratic curves through midpoints; width follows pen pressure.
+  for (let i = 1; i < pts.length; i += 1) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    const prevMid = i > 1 ? { x: (pts[i - 2].x + a.x) / 2, y: (pts[i - 2].y + a.y) / 2 } : a;
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    ctx.lineWidth = stroke.size * ((a.p + b.p) / 2) * scale;
+    ctx.beginPath();
+    ctx.moveTo(prevMid.x * w, prevMid.y * w);
+    ctx.quadraticCurveTo(a.x * w, a.y * w, mid.x * w, mid.y * w);
+    if (i === pts.length - 1) ctx.lineTo(b.x * w, b.y * w);
+    ctx.stroke();
+  }
+}
+
+function redrawBoard() {
+  const ctx = writer.ctx;
+  if (!ctx) return;
+  const w = refs.writeCanvas.width;
+  ctx.globalCompositeOperation = "source-over";
+  ctx.clearRect(0, 0, w, refs.writeCanvas.height);
+  writer.strokes.forEach((s) => drawStroke(ctx, s, w));
+  if (writer.current) drawStroke(ctx, writer.current, w);
+}
+
+function boardPoint(e) {
+  const rect = refs.writeCanvas.getBoundingClientRect();
+  // Mouse/touch report pressure 0.5 (or 0); only real pens vary it.
+  const p = e.pointerType === "pen" && e.pressure > 0 ? 0.35 + e.pressure * 1.1 : 1;
+  return { x: (e.clientX - rect.left) / rect.width, y: (e.clientY - rect.top) / rect.height, p };
+}
+
+function undoStroke() {
+  writer.strokes.pop();
+  redrawBoard();
+}
+
+function bindWriter() {
+  const canvas = refs.writeCanvas;
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch {
+      /* capture is optional */
+    }
+    clearWriteResult();
+    writer.current = {
+      points: [boardPoint(e)],
+      size: writer.erasing ? writer.size * 3 : writer.size,
+      erase: writer.erasing
+    };
+    redrawBoard();
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!writer.current) return;
+    const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    (events.length ? events : [e]).forEach((ev) => writer.current.points.push(boardPoint(ev)));
+    redrawBoard();
+  });
+  const endStroke = () => {
+    if (!writer.current) return;
+    writer.strokes.push(writer.current);
+    writer.current = null;
+    redrawBoard();
+  };
+  canvas.addEventListener("pointerup", endStroke);
+  canvas.addEventListener("pointercancel", endStroke);
+
+  new ResizeObserver(resizeBoard).observe(refs.writeBoard);
+
+  refs.writeChar.addEventListener("change", () => showWriteChar(Number(refs.writeChar.value)));
+  refs.writePrev.addEventListener("click", () => showWriteChar(writer.index - 1));
+  refs.writeNext.addEventListener("click", () => showWriteChar(writer.index + 1));
+  refs.writeRandom.addEventListener("click", () => {
+    if (writer.chars.length < 2) return showWriteChar(writer.index);
+    let i;
+    do i = Math.floor(Math.random() * writer.chars.length); while (i === writer.index);
+    showWriteChar(i);
+  });
+
+  [...refs.writeMode.children].forEach((b) => b.addEventListener("click", () => setWriteMode(b.dataset.mode)));
+  [...refs.writeSize.children].forEach((b) =>
+    b.addEventListener("click", () => {
+      writer.size = Number(b.dataset.size);
+      [...refs.writeSize.children].forEach((x) => x.classList.toggle("active", x === b));
+    })
+  );
+
+  refs.writeEraser.addEventListener("click", () => {
+    writer.erasing = !writer.erasing;
+    refs.writeEraser.setAttribute("aria-pressed", String(writer.erasing));
+    canvas.classList.toggle("erasing", writer.erasing);
+  });
+  refs.writeUndo.addEventListener("click", undoStroke);
+  refs.writeClear.addEventListener("click", () => {
+    writer.strokes = [];
+    redrawBoard();
+    clearWriteResult();
+  });
+  refs.writeGrade.addEventListener("click", gradeWriting);
+
+  const peek = (on) => refs.writeGuide.classList.toggle("peek", on && writer.mode === "recall");
+  refs.writePeek.addEventListener("pointerdown", (e) => {
+    peek(true);
+    try {
+      refs.writePeek.setPointerCapture(e.pointerId);
+    } catch {
+      /* capture is optional */
+    }
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((t) => refs.writePeek.addEventListener(t, () => peek(false)));
+
+  document.addEventListener("keydown", (e) => {
+    const active = document.querySelector(".tab.active")?.dataset.tab;
+    if (active !== "write") return;
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+    if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement)) {
+      e.preventDefault();
+      gradeWriting();
+    } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+      e.preventDefault();
+      undoStroke();
+    }
+  });
+
+  setWriteMode("trace");
+}
+
+// ---------- Handwriting grading ----------
+// Both the user's ink and the reference glyph are normalised to a 64×64 grid (fit to
+// bounding box, aspect kept), thinned to a 1px skeleton, then compared with a symmetric
+// chamfer distance. The writing is ranked against every kana of the same script.
+
+const GRID = 64;
+const GRID_BOX = 52;
+// Same thresholds as the first version of the handwriting grader.
+// good: distance that earns 100 · pass: loosest distance still graded correct
+// tieMargin: target may be this much farther than the closest kana and still count
+const GRADE = { good: 1.5, pass: 3.8, bad: 6, tieMargin: 1.1, strokePenalty: 0.35, cap: 7, scoreBoost: 1 };
+
+const STROKES = (() => {
+  const map = new Map();
+  const table =
+    "あ3い2う2え2お3か3き4く1け3こ2さ3し1す2せ3そ1た4ち2つ1て1と2な4に3ぬ2ね2の1は3ひ1ふ4へ1ほ4ま3み2む3め2も3" +
+    "や3ゆ2よ2ら2り2る1れ2ろ1わ2を3ん1" +
+    "ア2イ2ウ3エ3オ3カ2キ3ク2ケ3コ2サ3シ3ス2セ2ソ2タ3チ3ツ3テ3ト2ナ2ニ2ヌ2ネ4ノ1ハ2ヒ2フ1ヘ1ホ4マ2ミ3ム2メ2モ3" +
+    "ヤ2ユ2ヨ3ラ2リ2ル2レ1ロ3ワ2ヲ3ン2";
+  for (let i = 0; i < table.length; i += 2) map.set(table[i], [Number(table[i + 1])]);
+  // Common accepted variants (school vs. font forms).
+  [["き", 3], ["さ", 2], ["そ", 2], ["り", 1], ["ふ", 3], ["ネ", 3]].forEach(([k, n]) => map.get(k).push(n));
+  return map;
+})();
+
+const SMALL_TO_BIG = (() => {
+  const map = new Map();
+  [..."ぁあぃいぅうぇえぉおゃやゅゆょよっつ"].forEach((ch, i, arr) => {
+    if (i % 2 === 0) {
+      map.set(ch, arr[i + 1]);
+      map.set(toKatakana(ch), toKatakana(arr[i + 1]));
+    }
+  });
+  return map;
+})();
+
+const canonicalKana = (kana) => SMALL_TO_BIG.get(kana) || kana;
+
+function strokeCountsFor(kana) {
+  const parts = [...canonicalKana(kana).normalize("NFD")];
+  const extra = parts.includes("\u3099") ? 2 : parts.includes("\u309a") ? 1 : 0;
+  return (STROKES.get(parts[0]) || []).map((n) => n + extra);
+}
+
+// Aspect-ratio adaptive normalisation: long side fills the box, short side is
+// stretched part-way toward square so proportion differences matter less.
+function normaliseBox(bw, bh) {
+  const ratio = Math.min(bw, bh) / Math.max(bw, bh);
+  const adapted = Math.sqrt(Math.sin((Math.PI / 2) * ratio));
+  const long = GRID_BOX;
+  const short = GRID_BOX * adapted;
+  const [w, h] = bw >= bh ? [long, short] : [short, long];
+  return { sx: w / bw, sy: h / bh, ox: (GRID - w) / 2, oy: (GRID - h) / 2 };
+}
+
+function makeCanvas(n) {
+  const c = document.createElement("canvas");
+  c.width = c.height = n;
+  return c;
+}
+
+function alphaGrid(ctx, threshold = 50) {
+  const data = ctx.getImageData(0, 0, GRID, GRID).data;
+  const grid = new Uint8Array(GRID * GRID);
+  for (let i = 0; i < grid.length; i += 1) grid[i] = data[i * 4 + 3] > threshold ? 1 : 0;
+  return grid;
+}
+
+// Zhang–Suen thinning.
+function thinGrid(g) {
+  const N = GRID;
+  const del = [];
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (let pass = 0; pass < 2; pass += 1) {
+      del.length = 0;
+      for (let y = 1; y < N - 1; y += 1) {
+        for (let x = 1; x < N - 1; x += 1) {
+          const i = y * N + x;
+          if (!g[i]) continue;
+          const p = [g[i - N], g[i - N + 1], g[i + 1], g[i + N + 1], g[i + N], g[i + N - 1], g[i - 1], g[i - N - 1]];
+          const b = p.reduce((s, v) => s + v, 0);
+          if (b < 2 || b > 6) continue;
+          let a = 0;
+          for (let k = 0; k < 8; k += 1) if (!p[k] && p[(k + 1) % 8]) a += 1;
+          if (a !== 1) continue;
+          const [p2, , p4, , p6, , p8] = p;
+          if (pass === 0 ? (p2 && p4 && p6) || (p4 && p6 && p8) : (p2 && p4 && p8) || (p2 && p6 && p8)) continue;
+          del.push(i);
+        }
+      }
+      del.forEach((i) => (g[i] = 0));
+      if (del.length) changed = true;
+    }
+  }
+  return g;
+}
+
+// Chamfer (3-4) distance transform, in pixels.
+function distanceMap(g) {
+  const N = GRID;
+  const d = new Float32Array(N * N);
+  for (let i = 0; i < d.length; i += 1) d[i] = g[i] ? 0 : 1e6;
+  const relax = (i, j, w) => {
+    if (d[j] + w < d[i]) d[i] = d[j] + w;
+  };
+  for (let y = 0; y < N; y += 1) {
+    for (let x = 0; x < N; x += 1) {
+      const i = y * N + x;
+      if (x > 0) relax(i, i - 1, 3);
+      if (y > 0) {
+        relax(i, i - N, 3);
+        if (x > 0) relax(i, i - N - 1, 4);
+        if (x < N - 1) relax(i, i - N + 1, 4);
+      }
+    }
+  }
+  for (let y = N - 1; y >= 0; y -= 1) {
+    for (let x = N - 1; x >= 0; x -= 1) {
+      const i = y * N + x;
+      if (x < N - 1) relax(i, i + 1, 3);
+      if (y < N - 1) {
+        relax(i, i + N, 3);
+        if (x < N - 1) relax(i, i + N + 1, 4);
+        if (x > 0) relax(i, i + N - 1, 4);
+      }
+    }
+  }
+  for (let i = 0; i < d.length; i += 1) d[i] /= 3;
+  return d;
+}
+
+function makeShape(grid) {
+  let count = 0;
+  for (let i = 0; i < grid.length; i += 1) count += grid[i];
+  return count ? { grid, dt: distanceMap(grid), count } : null;
+}
+
+// Normalise any canvas with ink (alpha) into a shape.
+function shapeFromCanvas(src) {
+  const ctx = src.getContext("2d", { willReadFrequently: true });
+  const { width: w, height: h } = src;
+  const data = ctx.getImageData(0, 0, w, h).data;
+  let minX = w, minY = h, maxX = -1, maxY = -1;
+  for (let y = 0; y < h; y += 1) {
+    for (let x = 0; x < w; x += 1) {
+      if (data[(y * w + x) * 4 + 3] > 40) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < 0) return null;
+  const bw = maxX - minX + 1;
+  const bh = maxY - minY + 1;
+  const n = normaliseBox(bw, bh);
+  const out = makeCanvas(GRID);
+  const o = out.getContext("2d", { willReadFrequently: true });
+  o.imageSmoothingQuality = "high";
+  o.drawImage(src, minX, minY, bw, bh, n.ox, n.oy, bw * n.sx, bh * n.sy);
+  return makeShape(thinGrid(alphaGrid(o, 50)));
+}
+
+function visibleInkStrokes(strokes) {
+  // An ink stroke counts if any of its points survives the later eraser strokes.
+  return strokes.filter((s, idx) => {
+    if (s.erase) return false;
+    const erasers = strokes.slice(idx + 1).filter((e) => e.erase);
+    if (!erasers.length) return true;
+    return s.points.some((pt) =>
+      !erasers.some((e) => e.points.some((q) => Math.hypot(q.x - pt.x, q.y - pt.y) < e.size / 440 / 2))
+    );
+  });
+}
+
+// Render the user's strokes straight into the grid with a fixed pen width.
+function shapeFromStrokes(strokes) {
+  const ink = visibleInkStrokes(strokes);
+  const pts = ink.flatMap((s) => s.points);
+  if (!pts.length) return null;
+  const minX = Math.min(...pts.map((p) => p.x));
+  const maxX = Math.max(...pts.map((p) => p.x));
+  const minY = Math.min(...pts.map((p) => p.y));
+  const maxY = Math.max(...pts.map((p) => p.y));
+  const n = normaliseBox(Math.max(maxX - minX, 0.01), Math.max(maxY - minY, 0.01));
+  const s = Math.max(n.sx, n.sy); // for eraser width
+
+  const c = makeCanvas(GRID);
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.lineCap = ctx.lineJoin = "round";
+  ctx.strokeStyle = ctx.fillStyle = "#000";
+  const map = (p) => [n.ox + (p.x - minX) * n.sx, n.oy + (p.y - minY) * n.sy];
+  strokes.forEach((stroke) => {
+    ctx.globalCompositeOperation = stroke.erase ? "destination-out" : "source-over";
+    ctx.lineWidth = stroke.erase ? (stroke.size / 440) * s : 2.6;
+    const mp = stroke.points.map(map);
+    ctx.beginPath();
+    if (mp.length === 1) {
+      ctx.arc(mp[0][0], mp[0][1], ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+    ctx.moveTo(...mp[0]);
+    mp.slice(1).forEach((q) => ctx.lineTo(...q));
+    ctx.stroke();
+  });
+  return { shape: makeShape(thinGrid(alphaGrid(ctx, 60))), strokeCount: ink.length };
+}
+
+const GLYPH_FONT = '500 200px "M PLUS Rounded 1c"';
+const glyphCache = new Map();
+
+async function glyphShape(kana) {
+  if (glyphCache.has(kana)) return glyphCache.get(kana);
+  try {
+    await document.fonts.load(GLYPH_FONT, kana);
+  } catch {
+    /* fall back to whatever font is available */
+  }
+  const c = makeCanvas(256);
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.font = GLYPH_FONT;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(kana, 128, 128);
+  const shape = shapeFromCanvas(c);
+  glyphCache.set(kana, shape);
+  return shape;
+}
+
+function meanDistance(a, b) {
+  let sum = 0;
+  // Truncated chamfer: one stray flourish shouldn't dominate the score.
+  for (let i = 0; i < a.grid.length; i += 1) if (a.grid[i]) sum += Math.min(b.dt[i], GRADE.cap);
+  return sum / a.count;
+}
+
+const shapeDistance = (a, b) => (meanDistance(a, b) + meanDistance(b, a)) / 2;
+
+function gradeCandidates(script) {
+  const seen = new Set();
+  return ALL_ENTRIES.filter((e) => {
+    const k = canonicalKana(e.kana);
+    if (e.script !== script || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  }).map((e) => canonicalKana(e.kana));
+}
+
+// Returns { ok, shapeOk, strokesOk, score, strokeCount, expectedStrokes, lookalike, distance }.
+async function gradeShape(shape, strokeCount, entry) {
+  const target = canonicalKana(entry.kana);
+  const expectedStrokes = strokeCountsFor(entry.kana);
+  const ranked = [];
+  for (const kana of gradeCandidates(entry.script)) {
+    const ref = await glyphShape(kana);
+    if (!ref) continue;
+    const counts = strokeCountsFor(kana);
+    const off = counts.length ? Math.min(...counts.map((n) => Math.abs(n - strokeCount))) : 0;
+    const there = meanDistance(shape, ref);
+    const back = meanDistance(ref, shape);
+    const raw = (there + back) / 2;
+    ranked.push({ kana, raw, worst: Math.max(there, back), adjusted: raw * (1 + GRADE.strokePenalty * off) });
+  }
+  ranked.sort((a, b) => a.adjusted - b.adjusted);
+
+  const mine = ranked.find((r) => r.kana === target);
+  const best = ranked[0];
+  const shapeOk = mine.raw <= GRADE.pass && mine.adjusted <= best.adjusted * GRADE.tieMargin;
+  const strokeOff = expectedStrokes.length ? Math.min(...expectedStrokes.map((n) => Math.abs(n - strokeCount))) : 0;
+  const strokesOk = strokeOff === 0;
+  // Name another kana only if the writing would actually pass as that kana.
+  const lookalike = best.kana !== target && best.raw <= GRADE.pass ? best.kana : null;
+  // 100 at "good", 60 at the pass line, 0 at "bad" — so a pass always reads ≥ 60.
+  const d = mine.raw;
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const score = d <= GRADE.pass
+    ? 60 + 40 * clamp01((GRADE.pass - d) / (GRADE.pass - GRADE.good))
+    : 60 * clamp01((GRADE.bad - d) / (GRADE.bad - GRADE.pass));
+  return {
+    ok: shapeOk && strokesOk,
+    shapeOk,
+    strokesOk,
+    // Clearly a different kana → keep the score low so it doesn't look "almost right".
+    score: Math.round(
+      shapeOk && strokesOk
+        ? Math.min(100, Math.max(60, score) * GRADE.scoreBoost)
+        : Math.min(score * GRADE.scoreBoost, lookalike ? 30 : shapeOk ? 50 : 59)
+    ),
+    strokeCount,
+    expectedStrokes,
+    lookalike,
+    distance: mine.raw,
+    ranked
+  };
+}
+
 function renderCurrentTabQuestion() {
   const activeTab = document.querySelector(".tab.active")?.dataset.tab;
   if (activeTab === "input") nextInputQuestion();
@@ -1142,6 +1738,7 @@ function init() {
   bindEvents();
   bindChart();
   bindTyping();
+  bindWriter();
   refreshPools();
 }
 

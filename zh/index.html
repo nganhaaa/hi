@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tiếng Trung HSK 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261204b">
+</head>
+<body>
+  <header class="hero">
+    <nav class="langSwitch" aria-label="Chọn ngôn ngữ">
+      <a href="../index.html" class="home" aria-label="Trang chủ">⌂ Trang chủ</a>
+      <a href="../ja/index.html">日本語 · Tiếng Nhật</a>
+      <a href="index.html" class="active" aria-current="page">中文 · Tiếng Trung</a>
+    </nav>
+    <nav class="courseNav" aria-label="Lộ trình">
+      <a href="index.html" class="active" aria-current="page">Tổng quan</a>
+      <a href="pinyin.html"><b>1</b> Pinyin &amp; thanh điệu</a>
+      <a href="radicals.html"><b>2</b> Bộ thủ</a>
+      <a href="vocab.html"><b>3</b> Bài học &amp; từ vựng</a>
+    </nav>
+    <p class="eyebrow">Giáo trình HSK Standard Course 1 – 2 · HSK标准教程</p>
+    <h1>Học tiếng Trung từ con số 0</h1>
+    <p>Đi theo thứ tự: nắm chắc phát âm và thanh điệu, làm quen các bộ thủ thường gặp, rồi học theo từng bài của giáo trình HSK 1 và HSK 2.</p>
+  </header>
+
+  <main class="course">
+    <section class="steps">
+      <a class="step" href="pinyin.html">
+        <span class="stepNo">1</span>
+        <span class="stepGlyph hz">拼音</span>
+        <h2>Pinyin &amp; thanh điệu</h2>
+        <p>4 thanh và thanh nhẹ, 21 thanh mẫu, các vận mẫu, quy tắc viết và biến điệu. Luyện nghe thanh, phân biệt âm dễ nhầm, nghe rồi gõ pinyin.</p>
+        <span class="stepGo">Bắt đầu →</span>
+      </a>
+      <a class="step" href="radicals.html">
+        <span class="stepNo">2</span>
+        <span class="stepGlyph hz">部首</span>
+        <h2>Bộ thủ</h2>
+        <p>Đủ <span id="radCount">214</span> bộ thủ Khang Hy kèm tên Hán Việt, nghĩa và chữ ví dụ, đánh dấu các bộ thường gặp. Trắc nghiệm nghĩa và luyện tìm bộ thủ trong chữ.</p>
+        <span class="stepGo">Học bộ thủ →</span>
+      </a>
+      <a class="step" href="vocab.html">
+        <span class="stepNo">3</span>
+        <span class="stepGlyph hz">词汇</span>
+        <h2>Bài học &amp; từ vựng</h2>
+        <p><span id="wordCount">300+</span> từ của HSK 1 và HSK 2, 30 bài có ngữ pháp và mẫu câu. Luyện nhập pinyin, trắc nghiệm, flashcard, nghe thanh, typing và tập viết.</p>
+        <span class="stepGo">Học từ vựng →</span>
+      </a>
+    </section>
+
+    <section class="panel lessonsPanel">
+      <h2>Giáo trình &amp; bài học</h2>
+      <p class="hint">Chọn giáo trình, rồi bấm vào bài muốn học. Mỗi bài có ngữ pháp, mẫu câu và từ vựng.</p>
+      <div id="courseSwitch" class="courseSwitch overviewSwitch" role="tablist" aria-label="Chọn giáo trình"></div>
+      <div id="courseIntro" class="courseIntro"></div>
+      <div id="lessonList" class="lessonList"></div>
+    </section>
+  </main>
+
+  <script src="data.js?v=20261204b"></script>
+  <script src="radicals-data.js?v=20261204b"></script>
+  <script>
+    const total = COURSES.reduce((n, c) => n + c.lessons.reduce((m, l) => m + l.words.length, 0), 0);
+    document.getElementById("wordCount").textContent = total;
+    document.getElementById("radCount").textContent = RADICALS.length;
+
+    const SAVE_KEY = "hanziVocabLast";
+    const loadSaved = () => {
+      try {
+        return JSON.parse(localStorage.getItem(SAVE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    };
+    const words = (lessons) => lessons.reduce((m, l) => m + l.words.length, 0);
+
+    function showCourse(id) {
+      const course = COURSES.find((c) => c.id === id) || COURSES[0];
+      [...document.getElementById("courseSwitch").children].forEach((b) => {
+        b.classList.toggle("active", b.dataset.course === course.id);
+        b.setAttribute("aria-selected", String(b.dataset.course === course.id));
+      });
+      const last = loadSaved().lessonByCourse?.[course.id];
+      const lastLesson = course.lessons.find((l) => l.id === last);
+      const intro = document.getElementById("courseIntro");
+      intro.replaceChildren();
+      const text = document.createElement("p");
+      text.textContent = `${course.name} (${course.zh}) · ${course.lessons.filter((l) => l.no).length} bài · ${words(course.lessons)} từ`;
+      const go = document.createElement("a");
+      go.className = "goBtn";
+      go.href = `vocab.html?lesson=${(lastLesson || course.lessons[0]).id}`;
+      go.textContent = lastLesson ? `Học tiếp: ${lastLesson.no ? `Bài ${lastLesson.no}` : lastLesson.titleVi} →` : "Bắt đầu từ Bài 1 →";
+      intro.append(text, go);
+
+      document.getElementById("lessonList").replaceChildren(
+        ...course.lessons.map((lesson) => {
+          const a = document.createElement("a");
+          a.className = "lessonItem";
+          if (lesson === lastLesson) a.classList.add("last");
+          a.href = `vocab.html?lesson=${lesson.id}`;
+          const no = document.createElement("span");
+          no.className = "lessonNo";
+          no.textContent = lesson.no || "+";
+          const t = document.createElement("span");
+          t.className = "lessonText";
+          const zh = document.createElement("strong");
+          zh.className = "hz";
+          zh.textContent = lesson.title;
+          const vi = document.createElement("small");
+          vi.textContent = lesson.titleVi;
+          t.append(zh, vi);
+          const preview = document.createElement("span");
+          preview.className = "lessonPreview hz";
+          preview.textContent = lesson.words.slice(0, 4).map((w) => w[0]).join(" ");
+          const c = document.createElement("span");
+          c.className = "lessonCount";
+          c.textContent = lesson === lastLesson ? "đang học" : `${lesson.words.length} từ`;
+          a.append(no, t, preview, c);
+          return a;
+        })
+      );
+    }
+
+    document.getElementById("courseSwitch").replaceChildren(
+      ...COURSES.map((course) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "courseBtn";
+        b.setAttribute("role", "tab");
+        b.dataset.course = course.id;
+        const big = document.createElement("strong");
+        big.textContent = course.short;
+        const zh = document.createElement("span");
+        zh.className = "hz";
+        zh.textContent = course.zh;
+        const meta = document.createElement("small");
+        meta.textContent = `${course.lessons.filter((l) => l.no).length} bài · ${words(course.lessons)} từ`;
+        b.append(big, zh, meta);
+        b.addEventListener("click", () => showCourse(course.id));
+        return b;
+      })
+    );
+    showCourse(loadSaved().course);
+  </script>
+</body>
+</html>

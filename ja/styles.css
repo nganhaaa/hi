@@ -567,6 +567,156 @@ button.ghost {
   font-family: "M PLUS Rounded 1c", sans-serif;
 }
 
+.writeBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.writeNav,
+.writeTools {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.writeNav select {
+  width: auto;
+  min-width: 9.5rem;
+}
+
+.writeNav button,
+.writeTools button {
+  height: var(--control-h);
+  white-space: nowrap;
+}
+
+.writeTools button[aria-pressed="true"] {
+  background: #233b41;
+  color: #fff;
+}
+
+.writeStage {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.writeBoard {
+  position: relative;
+  width: min(100%, 440px);
+  aspect-ratio: 1;
+  border: 2px solid #c9d2c3;
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: #fff;
+  /* Practice-paper guides: dashed centre cross + diagonals */
+  background-image:
+    linear-gradient(to right, transparent calc(50% - 0.5px), #e6c9bd calc(50% - 0.5px), #e6c9bd calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(50% - 0.5px), #e6c9bd calc(50% - 0.5px), #e6c9bd calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(45deg, transparent calc(50% - 0.5px), #f1e3dc calc(50% - 0.5px), #f1e3dc calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(-45deg, transparent calc(50% - 0.5px), #f1e3dc calc(50% - 0.5px), #f1e3dc calc(50% + 0.5px), transparent calc(50% + 0.5px));
+}
+
+.writeGuide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "M PLUS Rounded 1c", sans-serif;
+  font-size: min(72cqw, 320px);
+  line-height: 1;
+  color: rgba(35, 59, 65, 0.14);
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.15s ease;
+}
+
+.writeBoard {
+  container-type: inline-size;
+}
+
+.writeGuide.off {
+  opacity: 0;
+}
+
+.writeGuide.peek {
+  opacity: 1;
+  color: rgba(233, 95, 58, 0.35);
+}
+
+#writeCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+#writeCanvas.erasing {
+  cursor: cell;
+}
+
+.writeInfo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--control-h);
+}
+
+.writeRomaji {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #30414a;
+}
+
+#writeGrade {
+  height: var(--control-h);
+}
+
+.writeResult {
+  min-height: 1.5rem;
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+}
+
+.writeResult.ok {
+  color: var(--ok);
+}
+
+.writeResult.bad {
+  color: var(--bad);
+}
+
+.writeResult .kana {
+  font-family: "M PLUS Rounded 1c", sans-serif;
+  font-size: 1.15em;
+}
+
+.writeTally {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.writeGuide.reveal {
+  opacity: 1;
+  color: rgba(233, 95, 58, 0.35);
+}
+
+#writePeek {
+  height: var(--control-h);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
 .hint {
   color: #586a71;
   margin: 0.4rem 0;
@@ -597,6 +747,39 @@ button.ghost {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* ---------- Language switch ---------- */
+.langSwitch {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  margin-bottom: 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--line);
+}
+
+.langSwitch a {
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  color: #30414a;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.langSwitch a:hover {
+  background: #fff;
+}
+
+.langSwitch a.home {
+  color: var(--muted);
+}
+
+.langSwitch a.active {
+  background: #233b41;
+  color: #fff;
 }
 
 @media (max-width: 900px) {

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Từ vựng HSK 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261204b">
+</head>
+<body>
+  <header class="hero">
+    <nav class="langSwitch" aria-label="Chọn ngôn ngữ">
+      <a href="../index.html" class="home" aria-label="Trang chủ">⌂ Trang chủ</a>
+      <a href="../ja/index.html">日本語 · Tiếng Nhật</a>
+      <a href="index.html" class="active" aria-current="page">中文 · Tiếng Trung</a>
+    </nav>
+    <nav class="courseNav" aria-label="Lộ trình">
+      <a href="index.html">Tổng quan</a>
+      <a href="pinyin.html"><b>1</b> Pinyin &amp; thanh điệu</a>
+      <a href="radicals.html"><b>2</b> Bộ thủ</a>
+      <a href="vocab.html" class="active" aria-current="page"><b>3</b> Bài học &amp; từ vựng</a>
+    </nav>
+    <p class="eyebrow">HSK Standard Course 1 – 2 · Phần 3</p>
+    <h1>Bài học &amp; từ vựng</h1>
+    <p>Chọn giáo trình và bài đang học: xem ngữ pháp, mẫu câu, từ vựng rồi luyện nhập pinyin, trắc nghiệm, flashcard, nghe thanh điệu, typing và tập viết.</p>
+  </header>
+
+  <main class="layout">
+    <aside class="panel controls">
+      <h2>Tuỳ chọn</h2>
+
+      <section>
+        <h3>Phạm vi luyện tập</h3>
+        <label><input type="radio" name="scope" value="lesson" checked> Bài đang chọn ở trên</label>
+        <label><input type="radio" name="scope" value="multi"> Ôn nhiều bài cùng lúc</label>
+        <label><input type="radio" name="scope" value="custom"> Tự chọn từng từ</label>
+      </section>
+
+      <section id="lessonPickerWrap" class="hidden">
+        <h3>Chọn các bài cần ôn (<span id="multiCourse"></span>)</h3>
+        <div id="lessonPicker" class="lessonGrid"></div>
+        <div class="lessonQuick">
+          <button type="button" id="lessonAll" class="ghost">Chọn hết</button>
+          <button type="button" id="lessonNone" class="ghost">Bỏ chọn</button>
+        </div>
+      </section>
+
+      <section id="customPickerWrap" class="hidden">
+        <h3>Tự chọn từng từ</h3>
+        <select id="customPicker" multiple size="10"></select>
+        <p class="hint">Giữ Cmd để chọn nhiều từ (có thể lấy từ cả HSK 1 và HSK 2).</p>
+      </section>
+
+      <section>
+        <h3>Loại từ</h3>
+        <label><input type="checkbox" id="toggleSingle" checked> Từ một chữ (我, 吃 …)</label>
+        <label><input type="checkbox" id="toggleMulti" checked> Từ ghép (朋友, 出租车 …)</label>
+      </section>
+
+      <section>
+        <h3>Pinyin</h3>
+        <label><input type="checkbox" id="toggleStrictTone" checked> Bắt buộc đúng thanh điệu</label>
+        <label><input type="checkbox" id="toggleHv" checked> Hiện âm Hán Việt</label>
+        <p class="hint">Gõ dấu bằng số: <code>ni3 hao3</code>, hoặc gõ thẳng <code>nǐ hǎo</code>. Gõ <code>v</code> thay cho <code>ü</code>.</p>
+      </section>
+
+      <section>
+        <h3>Tổng hợp</h3>
+        <p id="poolStats">Đang tải dữ liệu...</p>
+      </section>
+    </aside>
+
+    <section class="panel trainer">
+      <div class="studyBar">
+        <div class="studyStep">
+          <span class="stepLabel">① Giáo trình</span>
+          <div id="courseSwitch" class="courseSwitch" role="tablist" aria-label="Chọn giáo trình"></div>
+        </div>
+        <div class="studyStep">
+          <span class="stepLabel">② Bài học</span>
+          <div class="lessonNav">
+            <button type="button" id="lessonPrev" class="ghost" aria-label="Bài trước">◀</button>
+            <select id="lessonSelect" aria-label="Chọn bài"></select>
+            <button type="button" id="lessonNext" class="ghost" aria-label="Bài sau">▶</button>
+          </div>
+        </div>
+        <p id="lessonNow" class="lessonNow"></p>
+      </div>
+      <p class="stepLabel tabsLabel">③ Học và luyện tập</p>
+      <div class="tabs">
+        <button class="tab active" data-tab="list">Bài học</button>
+        <button class="tab" data-tab="input">Nhập pinyin</button>
+        <button class="tab" data-tab="choose">Trắc nghiệm</button>
+        <button class="tab" data-tab="flash">Flashcard</button>
+        <button class="tab" data-tab="tone">Thanh điệu</button>
+        <button class="tab" data-tab="typing">Typing 1 phút</button>
+        <button class="tab" data-tab="write">Tập viết</button>
+      </div>
+
+      <div class="tabBody active" id="tab-list">
+        <p class="hint">Ngữ pháp, mẫu câu và từ vựng của các bài đang chọn. Bấm vào câu hoặc từ để nghe.</p>
+        <div id="listBody"></div>
+      </div>
+
+      <div class="tabBody" id="tab-input">
+        <div class="row">
+          <label>Chế độ câu hỏi
+            <select id="inputMode">
+              <option value="hanzi">Nhìn chữ Hán → pinyin</option>
+              <option value="listen">Nghe → pinyin</option>
+            </select>
+          </label>
+          <button id="inputNextBtn" class="ghost">Câu mới</button>
+        </div>
+
+        <div class="promptWrap">
+          <button type="button" id="inputPrompt" class="bigPrompt hanziPrompt" title="Bấm để nghe">...</button>
+          <span id="inputStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="inputStreakCount">0</strong></span>
+        </div>
+        <label class="inlineCheck"><input type="checkbox" id="inputShowMeaning"> Hiện nghĩa gợi ý</label>
+        <p id="inputMeaning" class="meaningHint hidden"></p>
+
+        <form id="inputForm" class="row">
+          <input id="inputAnswer" placeholder="VD: ni3 hao3 hoặc nǐ hǎo" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <div class="inputActions">
+            <button type="submit">Kiểm tra</button>
+            <button type="button" id="inputRevealBtn" class="ghost">Ra đáp án</button>
+          </div>
+        </form>
+        <p id="inputPreview" class="pinyinPreview"></p>
+
+        <p id="inputFeedback" class="feedback"></p>
+      </div>
+
+      <div class="tabBody" id="tab-choose">
+        <div class="row">
+          <label>Kiểu câu hỏi
+            <select id="chooseMode">
+              <option value="hanzi2meaning">Chữ Hán → nghĩa</option>
+              <option value="meaning2hanzi">Nghĩa → chữ Hán</option>
+              <option value="pinyin2hanzi">Pinyin → chữ Hán</option>
+              <option value="audio2hanzi">Nghe → chữ Hán</option>
+            </select>
+          </label>
+          <button id="chooseNextBtn" class="ghost">Câu mới</button>
+        </div>
+
+        <div class="choosePromptWrap promptWrap">
+          <span id="choosePrompt" class="choosePrompt">...</span>
+          <span id="chooseStreak" class="streak" title="Số câu đúng liên tiếp (đúng ngay lần đầu)">🔥 <strong id="chooseStreakCount">0</strong></span>
+          <button type="button" id="chooseSpeak" class="ghost speakBtn hidden" aria-label="Nghe lại">🔊 Nghe</button>
+        </div>
+        <div id="chooseOptions" class="optionGrid"></div>
+        <p id="chooseFeedback" class="feedback"></p>
+      </div>
+
+      <div class="tabBody" id="tab-flash">
+        <div class="row">
+          <label>Mặt trước
+            <select id="flashFront">
+              <option value="hanzi">Chữ Hán</option>
+              <option value="meaning">Nghĩa tiếng Việt</option>
+            </select>
+          </label>
+          <button id="flashNextBtn" class="ghost">Thẻ tiếp theo</button>
+        </div>
+
+        <button id="flashCard" class="flashCard" type="button">
+          <span id="flashFrontFace">...</span>
+          <span id="flashBackFace" class="flashBack hidden"></span>
+        </button>
+        <div class="flashActions">
+          <button type="button" id="flashSpeak" class="ghost">🔊 Nghe phát âm</button>
+        </div>
+        <p class="hint">Bấm vào thẻ để lật.</p>
+      </div>
+
+      <div class="tabBody" id="tab-tone">
+        <div class="row">
+          <label class="inlineCheck"><input type="checkbox" id="toneShowHanzi" checked> Hiện chữ Hán</label>
+          <button id="toneNextBtn" class="ghost">Từ mới</button>
+        </div>
+
+        <div class="toneStage">
+          <button type="button" id="tonePlay" class="tonePlay" title="Nghe lại">🔊</button>
+          <div id="toneWord" class="toneWord">...</div>
+          <span id="toneStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="toneStreakCount">0</strong></span>
+        </div>
+        <div id="toneSyllables" class="toneSyllables"></div>
+        <div class="toneActions">
+          <button type="button" id="toneCheck">Kiểm tra</button>
+        </div>
+        <p id="toneFeedback" class="feedback"></p>
+        <p class="hint">Nghe rồi chọn thanh cho từng âm tiết. Phím 1–4 (5 = thanh nhẹ) chọn cho âm đang chọn, Enter để kiểm tra.</p>
+      </div>
+
+      <div class="tabBody" id="tab-typing">
+        <div class="typingStats">
+          <div class="stat"><span>Thời gian</span><strong id="typingTime">60</strong></div>
+          <div class="stat"><span>WPM</span><strong id="typingWpm">0</strong></div>
+          <div class="stat"><span>Đúng / Sai</span><strong><span id="typingCorrect">0</span> / <span id="typingWrong">0</span></strong></div>
+          <div class="stat"><span>Kỷ lục</span><strong id="typingBest">–</strong></div>
+        </div>
+
+        <div id="typingStrip" class="typingStrip" aria-live="polite"></div>
+
+        <div class="row">
+          <input id="typingInput" placeholder="Gõ pinyin không dấu rồi nhấn Space" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <button id="typingRestart" type="button" class="ghost">Làm lại</button>
+        </div>
+        <label class="inlineCheck"><input type="checkbox" id="typingShowPinyin"> Hiện pinyin gợi ý dưới chữ</label>
+        <p class="hint">Gõ pinyin không cần dấu (VD: 朋友 → pengyou). Đồng hồ chạy khi bạn gõ phím đầu tiên. Space / Enter sang từ tiếp, Esc làm lại.</p>
+
+        <div id="typingResult" class="typingResult hidden"></div>
+      </div>
+
+      <div class="tabBody" id="tab-write">
+        <div class="writeBar">
+          <div class="writeNav">
+            <button type="button" id="writePrev" class="ghost" aria-label="Chữ trước">◀</button>
+            <select id="writeChar" aria-label="Chọn chữ"></select>
+            <button type="button" id="writeNext" class="ghost" aria-label="Chữ tiếp">▶</button>
+            <button type="button" id="writeRandom" class="ghost">Ngẫu nhiên</button>
+          </div>
+          <div class="segmented" id="writeMode" role="radiogroup" aria-label="Chế độ">
+            <button type="button" data-mode="trace" class="active">Viết đè</button>
+            <button type="button" data-mode="recall">Tự viết</button>
+          </div>
+        </div>
+
+        <div class="writeBar">
+          <div class="segmented" id="writeSize" role="radiogroup" aria-label="Cỡ bút">
+            <button type="button" data-size="6">Mảnh</button>
+            <button type="button" data-size="10" class="active">Vừa</button>
+            <button type="button" data-size="16">Đậm</button>
+          </div>
+          <div class="writeTools">
+            <button type="button" id="writeEraser" class="ghost" aria-pressed="false">Tẩy</button>
+            <button type="button" id="writeUndo" class="ghost">Hoàn tác</button>
+            <button type="button" id="writeClear" class="ghost">Xoá hết</button>
+          </div>
+        </div>
+
+        <div class="writeStage">
+          <div class="writeBoard" id="writeBoard">
+            <span class="writeGuide" id="writeGuide" aria-hidden="true"></span>
+            <canvas id="writeCanvas" aria-label="Bảng viết"></canvas>
+          </div>
+          <div class="writeInfo">
+            <span class="writeRomaji" id="writePinyin"></span>
+            <button type="button" id="writePeek" class="ghost hidden">Giữ để xem mẫu</button>
+            <button type="button" id="writeGrade">Chấm điểm</button>
+          </div>
+          <p id="writeMeaning" class="writeTally"></p>
+          <p id="writeResult" class="writeResult" aria-live="polite"></p>
+          <p id="writeTally" class="writeTally"></p>
+        </div>
+        <p class="hint" id="writeHint">Tô theo chữ mờ. Dùng chuột, ngón tay hoặc bút cảm ứng. Cmd/Ctrl+Z để hoàn tác.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="data.js?v=20261204b"></script>
+  <script src="common.js?v=20261204b"></script>
+  <script src="vocab.js?v=20261204b"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bộ thủ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261204b">
+</head>
+<body>
+  <header class="hero">
+    <nav class="langSwitch" aria-label="Chọn ngôn ngữ">
+      <a href="../index.html" class="home" aria-label="Trang chủ">⌂ Trang chủ</a>
+      <a href="../ja/index.html">日本語 · Tiếng Nhật</a>
+      <a href="index.html" class="active" aria-current="page">中文 · Tiếng Trung</a>
+    </nav>
+    <nav class="courseNav" aria-label="Lộ trình">
+      <a href="index.html">Tổng quan</a>
+      <a href="pinyin.html"><b>1</b> Pinyin &amp; thanh điệu</a>
+      <a href="radicals.html" class="active" aria-current="page"><b>2</b> Bộ thủ</a>
+      <a href="vocab.html"><b>3</b> Bài học &amp; từ vựng</a>
+    </nav>
+    <p class="eyebrow">HSK Standard Course 1 – 2 · Phần 2</p>
+    <h1>Bộ thủ</h1>
+    <p>Đủ 214 bộ thủ Khang Hy, kèm dạng giản thể và biến thể. Bộ thủ là thành phần gợi nghĩa của chữ Hán: 氵 liên quan đến nước, 讠 đến lời nói, 口 đến miệng… Nên học trước các bộ được đánh dấu “thường gặp”.</p>
+  </header>
+
+  <main class="layout single">
+    <section class="panel trainer">
+      <div class="tabs">
+        <button class="tab active" data-tab="list">Danh sách</button>
+        <button class="tab" data-tab="meaning">Nghĩa bộ thủ</button>
+        <button class="tab" data-tab="find">Tìm bộ thủ</button>
+        <button class="tab" data-tab="flash">Flashcard</button>
+      </div>
+
+      <div class="tabBody active" id="tab-list">
+        <div id="radDetail" class="radDetail"></div>
+        <div class="radFilters">
+          <input id="radSearch" type="search" placeholder="Tìm: số, chữ, tên Hán Việt, nghĩa… (VD: thủy, 水, 85)" autocomplete="off">
+          <select id="radStrokes" aria-label="Số nét"><option value="">Mọi số nét</option></select>
+          <label class="inlineCheck"><input type="checkbox" id="radCommon"> Chỉ bộ thường gặp</label>
+          <span id="radCount" class="hint"></span>
+        </div>
+        <p class="hint">Chấm đỏ = bộ thường gặp (nên học trước). Bấm một ô để xem chi tiết và chữ ví dụ.</p>
+        <div id="radGrid" class="radGrid"></div>
+      </div>
+
+      <div class="tabBody" id="tab-meaning">
+        <div class="row row3">
+          <label>Kiểu câu hỏi
+            <select id="meanMode">
+              <option value="forward">Bộ thủ → nghĩa</option>
+              <option value="reverse">Nghĩa → bộ thủ</option>
+            </select>
+          </label>
+          <label>Phạm vi
+            <select id="meanPool">
+              <option value="common">Bộ thường gặp</option>
+              <option value="all">Đủ 214 bộ</option>
+            </select>
+          </label>
+          <button id="meanNext" class="ghost">Câu mới</button>
+        </div>
+        <div class="choosePromptWrap promptWrap">
+          <span id="meanPrompt" class="choosePrompt">…</span>
+          <span id="meanStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="meanStreakCount">0</strong></span>
+        </div>
+        <div id="meanOptions" class="optionGrid"></div>
+        <p id="meanFeedback" class="feedback"></p>
+      </div>
+
+      <div class="tabBody" id="tab-find">
+        <div class="row">
+          <label class="inlineCheck"><input type="checkbox" id="findShowInfo"> Hiện pinyin &amp; nghĩa của chữ</label>
+          <button id="findNext" class="ghost">Chữ khác</button>
+        </div>
+        <div class="toneStage findStage">
+          <button type="button" id="findChar" class="findChar hz" title="Bấm để nghe">…</button>
+          <span id="findInfo" class="findInfo"></span>
+          <span id="findStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="findStreakCount">0</strong></span>
+        </div>
+        <p class="hint">Chữ này có bộ thủ nào trong 4 lựa chọn dưới đây?</p>
+        <div id="findOptions" class="optionGrid"></div>
+        <p id="findFeedback" class="feedback"></p>
+      </div>
+
+      <div class="tabBody" id="tab-flash">
+        <div class="row">
+          <label>Phạm vi
+            <select id="flashPool">
+              <option value="common">Bộ thường gặp</option>
+              <option value="all">Đủ 214 bộ</option>
+            </select>
+          </label>
+          <button id="radFlashNext" class="ghost">Thẻ tiếp theo</button>
+        </div>
+        <button id="radFlashCard" class="flashCard" type="button">
+          <span id="radFlashFront" class="hz flashHz">…</span>
+          <span id="radFlashBack" class="hidden"></span>
+        </button>
+        <p class="hint">Bấm vào thẻ để lật.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="data.js?v=20261204b"></script>
+  <script src="common.js?v=20261204b"></script>
+  <script src="radicals-data.js?v=20261204b"></script>
+  <script src="radicals.js?v=20261204b"></script>
+</body>
+</html>
