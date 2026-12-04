@@ -1534,7 +1534,7 @@ code {
 
 .wordRow {
   display: grid;
-  grid-template-columns: 6.5rem 8rem minmax(0, 1fr) 9rem;
+  grid-template-columns: 6.5rem 8rem minmax(0, 1fr) 9rem 2.4rem;
   align-items: center;
   gap: 0.6rem;
   padding: 0.5rem 0.8rem;
@@ -1569,6 +1569,331 @@ code {
   color: var(--muted);
   font-size: 0.88rem;
   text-align: right;
+}
+
+/* Lesson view: collapsible parts, dialogues, character breakdown */
+.lessonViewBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}
+
+.lessonViewBar .hint {
+  flex: 1 1 260px;
+}
+
+.lessonViewBar .inlineCheck {
+  margin: 0;
+}
+
+.lessonPart {
+  margin-top: 0.6rem;
+  border: 1px solid #e6e1da;
+  border-radius: 14px;
+  background: #fffdfa;
+}
+
+.lessonPart > summary {
+  padding: 0.6rem 0.9rem;
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+  list-style: none;
+}
+
+.lessonPart > summary::-webkit-details-marker {
+  display: none;
+}
+
+.lessonPart > summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 1.1rem;
+  transition: transform 0.15s ease;
+}
+
+.lessonPart[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.lessonPart > :not(summary) {
+  margin: 0 0.8rem 0.8rem;
+}
+
+.dialogue {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.7rem;
+  border-radius: 12px;
+  background: #f7f3ee;
+}
+
+.dialogue + .dialogue {
+  margin-top: 0.6rem;
+}
+
+.dialogueHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.playAll {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.85rem;
+}
+
+.dLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  max-width: 88%;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+.dLine:hover {
+  transform: none;
+}
+
+.dLine.right {
+  flex-direction: row-reverse;
+  margin-left: auto;
+  text-align: right;
+}
+
+.dLine .who {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: #233b41;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.dLine.right .who {
+  background: var(--accent);
+}
+
+.dBody {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #e6e1da;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.dLine.playing .dBody,
+.dLine:hover .dBody {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.dZh {
+  font-size: 1.2rem;
+}
+
+.dPy,
+.sPy {
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.dVi {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.hidePinyin .dPy,
+.hidePinyin .sPy,
+.hidePinyin .wPy {
+  visibility: hidden;
+}
+
+.hidePinyin .dPy,
+.hidePinyin .sPy {
+  display: none;
+}
+
+.hideMeaning .dVi,
+.hideMeaning .sVi,
+.hideMeaning .wMean {
+  visibility: hidden;
+}
+
+.hideMeaning .dVi,
+.hideMeaning .sVi {
+  display: none;
+}
+
+.wordItem {
+  border-radius: 10px;
+}
+
+summary.wordRow {
+  cursor: pointer;
+  list-style: none;
+}
+
+summary.wordRow::-webkit-details-marker {
+  display: none;
+}
+
+.wordItem[open] > summary.wordRow {
+  border-color: var(--accent);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  background: #fff8f4;
+}
+
+.wSpeak {
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+}
+
+.wordParts {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.7rem;
+  border: 1px solid var(--accent);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  background: #fffaf6;
+}
+
+.wordParts > .hint {
+  margin: 0;
+}
+
+.charBreak {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.7rem;
+  border: 1px solid #ecdcd2;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.cbHead {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.cbChar {
+  width: 4.2rem;
+  height: 4.2rem;
+  padding: 0;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.cbChar.playing {
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.cbMeta {
+  display: grid;
+  gap: 0.1rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.cbMeta strong {
+  color: var(--accent);
+  font-size: 1.1rem;
+}
+
+.cbParts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.partGroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem;
+  border: 1px dashed #d8cfc6;
+  border-radius: 12px;
+}
+
+.plus {
+  color: #9aa7ac;
+  font-weight: 700;
+}
+
+.plus.small {
+  font-size: 0.8rem;
+}
+
+.partChip {
+  display: grid;
+  justify-items: center;
+  min-width: 5.2rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #e1e4dc;
+  border-radius: 10px;
+  background: #fbfbf8;
+  text-align: center;
+}
+
+.partChip.isRadical {
+  border-color: var(--accent);
+  background: #fff4f1;
+}
+
+.partChip.unknown {
+  opacity: 0.6;
+}
+
+.pGlyph {
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+
+.partChip small {
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.3;
+}
+
+.partChip.isRadical small:first-of-type {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.partChip small.role {
+  color: #233b41;
+  font-weight: 700;
+}
+
+.cbNote {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #3a4a51;
+}
+
+.credit {
+  margin-top: 1rem;
+  font-size: 0.8rem;
 }
 
 /* ---------- Pinyin page ---------- */
@@ -2100,5 +2425,18 @@ code {
   .courseBtn {
     flex: 1;
     min-width: 0;
+  }
+
+  .wordRow {
+    grid-template-columns: 4.5rem minmax(0, 1fr) 2.4rem;
+  }
+
+  .wordRow .wSpeak {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .dLine {
+    max-width: 100%;
   }
 }

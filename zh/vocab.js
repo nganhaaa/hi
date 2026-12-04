@@ -313,93 +313,296 @@ function refreshPool() {
 
 // ---------- Tab: Bài học ----------
 
-function renderLessonNotes(lesson) {
-  const box = document.createElement("div");
-  box.className = "lessonNotes";
-  if (lesson.grammar?.length) {
-    const g = document.createElement("div");
-    g.className = "ruleBox";
-    const h = document.createElement("h4");
-    h.textContent = "Ngữ pháp & điểm chính";
-    const ul = document.createElement("ul");
-    lesson.grammar.forEach((t) => {
-      const li = document.createElement("li");
-      li.textContent = t;
-      ul.appendChild(li);
+const lessonView = { pinyin: true, meaning: true, playing: null };
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function collapsible(title, open = true) {
+  const d = el("details", "lessonPart");
+  d.open = open;
+  d.appendChild(el("summary", "", title));
+  return d;
+}
+
+// Read a list of sentences aloud one after another, highlighting the current one.
+function playLines(lines, nodes, btn) {
+  if (!canSpeak) return;
+  speechSynthesis.cancel();
+  if (lessonView.playing === btn) {
+    lessonView.playing = null;
+    btn.textContent = "▶ Nghe cả đoạn";
+    nodes.forEach((n) => n.classList.remove("playing"));
+    return;
+  }
+  if (lessonView.playing) lessonView.playing.textContent = "▶ Nghe cả đoạn";
+  lessonView.playing = btn;
+  btn.textContent = "■ Dừng";
+  lines.forEach((text, i) => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "zh-CN";
+    if (zhVoice) u.voice = zhVoice;
+    u.rate = 0.8;
+    u.onstart = () => nodes.forEach((n, j) => n.classList.toggle("playing", j === i));
+    u.onend = () => {
+      if (i !== lines.length - 1) return;
+      nodes.forEach((n) => n.classList.remove("playing"));
+      if (lessonView.playing === btn) {
+        lessonView.playing = null;
+        btn.textContent = "▶ Nghe cả đoạn";
+      }
+    };
+    speechSynthesis.speak(u);
+  });
+}
+
+function renderTexts(lesson) {
+  const part = collapsible(`Bài khoá (${lesson.texts.length} đoạn hội thoại)`);
+  lesson.texts.forEach(([title, lines], k) => {
+    const box = el("div", "dialogue");
+    const head = el("div", "dialogueHead");
+    head.appendChild(el("strong", "", `Đoạn ${k + 1} · ${title}`));
+    const play = el("button", "ghost playAll", "▶ Nghe cả đoạn");
+    play.type = "button";
+    head.appendChild(play);
+    box.appendChild(head);
+    const nodes = lines.map(([who, zh, py, vi]) => {
+      const line = el("button", `dLine ${who === "A" ? "left" : "right"}`);
+      line.type = "button";
+      line.title = "Bấm để nghe câu này";
+      line.appendChild(el("span", "who", who));
+      const body = el("span", "dBody");
+      body.appendChild(el("span", "hz dZh", zh));
+      body.appendChild(el("span", "dPy", py));
+      body.appendChild(el("span", "dVi", vi));
+      line.appendChild(body);
+      line.addEventListener("click", () => speak(zh, line));
+      box.appendChild(line);
+      return line;
     });
-    g.append(h, ul);
+    play.addEventListener("click", () => playLines(lines.map((l) => l[1]), nodes, play));
+    part.appendChild(box);
+  });
+  return part;
+}
+
+function renderLessonNotes(lesson) {
+  const part = collapsible("Ngữ pháp & mẫu câu", false);
+  const box = el("div", "lessonNotes");
+  if (lesson.grammar?.length) {
+    const g = el("div", "ruleBox");
+    g.appendChild(el("h4", "", "Ngữ pháp & điểm chính"));
+    const ul = el("ul");
+    lesson.grammar.forEach((t) => ul.appendChild(el("li", "", t)));
+    g.appendChild(ul);
     box.appendChild(g);
   }
   if (lesson.sentences?.length) {
-    const g = document.createElement("div");
-    g.className = "ruleBox";
-    const h = document.createElement("h4");
-    h.textContent = "Mẫu câu (bấm để nghe)";
-    g.appendChild(h);
+    const g = el("div", "ruleBox");
+    g.appendChild(el("h4", "", "Mẫu câu (bấm để nghe)"));
     lesson.sentences.forEach(([zh, py, vi]) => {
-      const b = document.createElement("button");
+      const b = el("button", "sentence");
       b.type = "button";
-      b.className = "sentence";
-      const z = hanziSpan(zh);
-      z.classList.add("sZh");
-      const p = document.createElement("span");
-      p.className = "sPy";
-      p.textContent = py;
-      const v = document.createElement("span");
-      v.className = "sVi";
-      v.textContent = vi;
-      b.append(z, p, v);
+      b.append(el("span", "hz sZh", zh), el("span", "sPy", py), el("span", "sVi", vi));
       b.addEventListener("click", () => speak(zh, b));
       g.appendChild(b);
     });
     box.appendChild(g);
   }
+  part.appendChild(box);
+  return part;
+}
+
+// ----- Character breakdown (bộ thủ / thành phần ghép thành chữ) -----
+
+const radicalByForm = new Map();
+if (typeof RADICALS !== "undefined") {
+  [...RADICALS.filter((r) => r.common), ...RADICALS].forEach((r) =>
+    r.forms.forEach((f) => radicalByForm.has(f) || radicalByForm.set(f, r))
+  );
+}
+const charReading = new Map(ALL_CHARS.map((c) => [c.char, c]));
+const IDC_NAMES = {
+  "⿰": "ghép trái – phải",
+  "⿱": "ghép trên – dưới",
+  "⿲": "ghép trái – giữa – phải",
+  "⿳": "ghép trên – giữa – dưới",
+  "⿴": "bao quanh",
+  "⿵": "bao ba phía (mở dưới)",
+  "⿶": "bao ba phía (mở trên)",
+  "⿷": "bao ba phía (mở phải)",
+  "⿸": "bao góc trên – trái",
+  "⿹": "bao góc trên – phải",
+  "⿺": "bao góc dưới – trái",
+  "⿻": "chồng lên nhau"
+};
+
+// Parse an IDS string into a tree: { idc, parts: [...] } or a single character.
+function parseIds(ids) {
+  let i = 0;
+  const chars = [...ids];
+  const node = () => {
+    const c = chars[i++];
+    if (!c) return null;
+    if (!IDC_NAMES[c]) return c;
+    const n = c === "⿲" || c === "⿳" ? 3 : 2;
+    const parts = [];
+    for (let k = 0; k < n; k += 1) parts.push(node());
+    return { idc: c, parts };
+  };
+  return node();
+}
+
+const leaves = (t) => (!t ? [] : typeof t === "string" ? [t] : t.parts.flatMap(leaves));
+const partInfo = (c) => (typeof HANZI_PARTS !== "undefined" ? HANZI_PARTS[c] : null);
+
+function readingOf(c) {
+  return charReading.get(c)?.pinyin || partInfo(c)?.[2] || "";
+}
+
+function componentChip(c, role) {
+  const chip = el("span", "partChip");
+  if (c === "？") {
+    chip.classList.add("unknown");
+    chip.appendChild(el("span", "hz pGlyph", "？"));
+    chip.appendChild(el("small", "", "nét / phần không tách được"));
+    return chip;
+  }
+  chip.appendChild(el("span", "hz pGlyph", c));
+  const r = radicalByForm.get(c);
+  const lines = [];
+  if (r) {
+    chip.classList.add("isRadical");
+    lines.push(`Bộ ${r.hv} · ${r.mean}`);
+  } else {
+    const read = readingOf(c);
+    const known = charReading.get(c);
+    if (read) lines.push(known ? `${read} · ${known.word.chars.length === 1 ? known.word.meaning : "chữ đã học"}` : read);
+    const sub = partInfo(c);
+    const subLeaves = sub ? leaves(parseIds(sub[0])).filter((x) => x !== "？") : [];
+    if (subLeaves.length > 1) lines.push(`= ${subLeaves.join(" + ")}`);
+  }
+  if (role) lines.push(role);
+  lines.forEach((t, i) => chip.appendChild(el("small", i === lines.length - 1 && role ? "role" : "", t)));
+  return chip;
+}
+
+function renderCharBreakdown(ch) {
+  const box = el("div", "charBreak");
+  const info = partInfo(ch);
+  const head = el("div", "cbHead");
+  const big = el("button", "hz cbChar", ch);
+  big.type = "button";
+  big.title = "Nghe";
+  big.addEventListener("click", () => speak(ch, big));
+  head.appendChild(big);
+  const meta = el("div", "cbMeta");
+  meta.appendChild(el("strong", "", readingOf(ch)));
+  const tree = info ? parseIds(info[0]) : null;
+  const asRadical = radicalByForm.get(ch);
+  let layout;
+  if (!info) layout = "Chưa có dữ liệu tách chữ";
+  else if (typeof tree === "string" || info[0] === "？") layout = "Chữ đơn thể (không ghép từ phần nhỏ hơn)";
+  else layout = `Cấu tạo: ${IDC_NAMES[tree.idc]}`;
+  meta.appendChild(el("span", "", layout));
+  if (info?.[3] === "pictographic") meta.appendChild(el("span", "", "Chữ tượng hình"));
+  if (info?.[3] === "ideographic") meta.appendChild(el("span", "", "Chữ hội ý (ghép nghĩa)"));
+  if (info?.[3] === "pictophonetic") meta.appendChild(el("span", "", "Chữ hình thanh (một phần chỉ nghĩa, một phần gợi âm)"));
+  head.appendChild(meta);
+  box.appendChild(head);
+
+  if (tree && typeof tree !== "string") {
+    const parts = el("div", "cbParts");
+    tree.parts.forEach((p, i) => {
+      if (i) parts.appendChild(el("span", "plus", "+"));
+      const group = leaves(p);
+      // A nested sub-structure is shown as its leaves.
+      const holder = group.length > 1 ? el("span", "partGroup") : parts;
+      group.forEach((c, j) => {
+        if (j) holder.appendChild(el("span", "plus small", "+"));
+        const role = c === info[4] ? "→ phần chỉ nghĩa" : c === info[5] ? "→ phần gợi âm" : "";
+        holder.appendChild(componentChip(c, role));
+      });
+      if (holder !== parts) parts.appendChild(holder);
+    });
+    box.appendChild(parts);
+  }
+
+  const notes = [];
+  const r = info && radicalByForm.get(info[1]);
+  if (asRadical) notes.push(`Bản thân chữ này là bộ ${asRadical.hv} (${asRadical.mean}), bộ số ${asRadical.no}.`);
+  else if (r) notes.push(`Bộ thủ tra từ điển: ${info[1]} – bộ ${r.hv} (${r.mean}).`);
+  else if (info?.[1]) notes.push(`Bộ thủ tra từ điển: ${info[1]}.`);
+  notes.forEach((t) => box.appendChild(el("p", "cbNote", t)));
   return box;
+}
+
+function renderWordDetails(w) {
+  const wrap = el("div", "wordParts");
+  wrap.appendChild(el("p", "hint", w.chars.length > 1 ? `Từ ${w.hanzi} gồm ${w.chars.length} chữ:` : "Cấu tạo chữ:"));
+  w.chars.forEach((ch) => wrap.appendChild(renderCharBreakdown(ch)));
+  return wrap;
+}
+
+function renderWordItem(w) {
+  const item = el("details", "wordItem");
+  const row = el("summary", "wordRow");
+  const c1 = el("span", "hz wHz", w.hanzi);
+  row.append(c1, el("span", "wPy", w.display), el("span", "wMean", w.meaning), el("span", "wHv", state.showHv ? w.hv : ""));
+  const sp = el("button", "ghost wSpeak", "🔊");
+  sp.type = "button";
+  sp.title = "Nghe";
+  sp.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    speak(w.hanzi, row);
+  });
+  row.appendChild(sp);
+  item.appendChild(row);
+  item.addEventListener("toggle", () => {
+    if (!item.open) return;
+    if (!item.querySelector(".wordParts")) item.appendChild(renderWordDetails(w));
+    speak(w.hanzi, row);
+  });
+  return item;
 }
 
 function renderWordList() {
   const body = refs.listBody;
   body.replaceChildren();
+  body.classList.toggle("hidePinyin", !lessonView.pinyin);
+  body.classList.toggle("hideMeaning", !lessonView.meaning);
   if (!state.pool.length) {
     body.textContent = "Không có từ nào theo bộ lọc.";
     return;
   }
-  ALL_LESSONS.forEach((lesson) => {
+  const lessons = ALL_LESSONS.filter((l) => state.pool.some((w) => w.lesson === l.id));
+  lessons.forEach((lesson) => {
     const words = state.pool.filter((w) => w.lesson === lesson.id);
-    if (!words.length) return;
-    const section = document.createElement("section");
-    section.className = "lessonBlock";
-    const h = document.createElement("h3");
-    const hz = hanziSpan(`${courseById.get(lesson.course).short} · ${lesson.no ? `Bài ${lesson.no} · ${lesson.title}` : lesson.title}`);
-    const sub = document.createElement("small");
-    sub.textContent = lesson.titleVi;
-    h.append(hz, sub);
-    const table = document.createElement("div");
-    table.className = "wordTable";
-    words.forEach((w) => {
-      const row = document.createElement("button");
-      row.type = "button";
-      row.className = "wordRow";
-      row.title = "Bấm để nghe";
-      const c1 = hanziSpan(w.hanzi);
-      c1.classList.add("wHz");
-      const c2 = document.createElement("span");
-      c2.className = "wPy";
-      c2.textContent = w.display;
-      const c3 = document.createElement("span");
-      c3.className = "wMean";
-      c3.textContent = w.meaning;
-      const c4 = document.createElement("span");
-      c4.className = "wHv";
-      c4.textContent = state.showHv ? w.hv : "";
-      row.append(c1, c2, c3, c4);
-      row.addEventListener("click", () => speak(w.hanzi, row));
-      table.appendChild(row);
-    });
-    const wh = document.createElement("h4");
-    wh.className = "wordsHead";
-    wh.textContent = `Từ vựng (${words.length})`;
-    section.append(h, renderLessonNotes(lesson), wh, table);
+    const section = el("section", "lessonBlock");
+    const h = el("h3");
+    h.append(
+      hanziSpan(`${courseById.get(lesson.course).short} · ${lesson.no ? `Bài ${lesson.no} · ${lesson.title}` : lesson.title}`),
+      el("small", "", lesson.titleVi)
+    );
+    section.appendChild(h);
+    // With several lessons on screen, keep only the first one expanded.
+    const many = lessons.length > 1;
+    if (lesson.texts.length) {
+      const t = renderTexts(lesson);
+      t.open = !many || lesson === lessons[0];
+      section.appendChild(t);
+    }
+    section.appendChild(renderLessonNotes(lesson));
+    const vocab = collapsible(`Từ vựng (${words.length}) — bấm vào từ để xem bộ thủ ghép thành chữ`, !many || lesson === lessons[0]);
+    const table = el("div", "wordTable");
+    words.forEach((w) => table.appendChild(renderWordItem(w)));
+    vocab.appendChild(table);
+    section.appendChild(vocab);
     body.appendChild(section);
   });
 }
@@ -477,7 +680,8 @@ const chooseQ = { word: null, answered: false, missed: false, streak: 0 };
 
 function nextChooseQuestion() {
   const mode = refs.chooseMode.value;
-  const key = mode === "hanzi2meaning" ? "meaning" : mode === "pinyin2hanzi" ? "display" : "hanzi";
+  // What the four answer buttons show: meanings for "chữ Hán → nghĩa", hanzi for every other mode.
+  const key = mode === "hanzi2meaning" ? "meaning" : "hanzi";
   refs.chooseOptions.replaceChildren();
   setFeedback(refs.chooseFeedback, "", true);
   if (!state.pool.length) {
@@ -1403,6 +1607,14 @@ function bindEvents() {
   );
   refs.lessonSelect.addEventListener("change", () => setLesson(refs.lessonSelect.value));
   refs.lessonPrev.addEventListener("click", () => stepLesson(-1));
+  $("lvPinyin").addEventListener("change", (e) => {
+    lessonView.pinyin = e.target.checked;
+    refs.listBody.classList.toggle("hidePinyin", !lessonView.pinyin);
+  });
+  $("lvMeaning").addEventListener("change", (e) => {
+    lessonView.meaning = e.target.checked;
+    refs.listBody.classList.toggle("hideMeaning", !lessonView.meaning);
+  });
   refs.lessonNext.addEventListener("click", () => stepLesson(1));
   refs.customPicker.addEventListener("change", () => {
     state.custom = new Set([...refs.customPicker.selectedOptions].map((o) => o.value));

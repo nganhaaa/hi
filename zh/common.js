@@ -36,7 +36,13 @@ function joinPinyin(pinyin) {
 }
 
 // Every lesson of every course, in course order.
-const ALL_LESSONS = COURSES.flatMap((course) => course.lessons.map((lesson) => ({ ...lesson, course: course.id })));
+const ALL_LESSONS = COURSES.flatMap((course) =>
+  course.lessons.map((lesson) => ({
+    ...lesson,
+    course: course.id,
+    texts: (typeof LESSON_TEXTS !== "undefined" && LESSON_TEXTS[lesson.id]) || []
+  }))
+);
 const lessonById = new Map(ALL_LESSONS.map((l) => [l.id, l]));
 const courseById = new Map(COURSES.map((c) => [c.id, c]));
 

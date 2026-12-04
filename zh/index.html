@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261204b">
+  <link rel="stylesheet" href="styles.css?v=20261204c">
 </head>
 <body>
   <header class="hero">
@@ -47,22 +47,22 @@
         <span class="stepNo">3</span>
         <span class="stepGlyph hz">词汇</span>
         <h2>Bài học &amp; từ vựng</h2>
-        <p><span id="wordCount">300+</span> từ của HSK 1 và HSK 2, 30 bài có ngữ pháp và mẫu câu. Luyện nhập pinyin, trắc nghiệm, flashcard, nghe thanh, typing và tập viết.</p>
+        <p><span id="wordCount">300+</span> từ của HSK 1 và HSK 2, 30 bài có bài khoá hội thoại, ngữ pháp, mẫu câu; bấm từ để xem bộ thủ ghép thành chữ. Luyện nhập pinyin, trắc nghiệm, flashcard, nghe thanh, typing và tập viết.</p>
         <span class="stepGo">Học từ vựng →</span>
       </a>
     </section>
 
     <section class="panel lessonsPanel">
       <h2>Giáo trình &amp; bài học</h2>
-      <p class="hint">Chọn giáo trình, rồi bấm vào bài muốn học. Mỗi bài có ngữ pháp, mẫu câu và từ vựng.</p>
+      <p class="hint">Chọn giáo trình, rồi bấm vào bài muốn học. Mỗi bài có bài khoá, ngữ pháp, mẫu câu và từ vựng.</p>
       <div id="courseSwitch" class="courseSwitch overviewSwitch" role="tablist" aria-label="Chọn giáo trình"></div>
       <div id="courseIntro" class="courseIntro"></div>
       <div id="lessonList" class="lessonList"></div>
     </section>
   </main>
 
-  <script src="data.js?v=20261204b"></script>
-  <script src="radicals-data.js?v=20261204b"></script>
+  <script src="data.js?v=20261204c"></script>
+  <script src="radicals-data.js?v=20261204c"></script>
   <script>
     const total = COURSES.reduce((n, c) => n + c.lessons.reduce((m, l) => m + l.words.length, 0), 0);
     document.getElementById("wordCount").textContent = total;
