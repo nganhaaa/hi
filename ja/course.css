@@ -1,0 +1,3214 @@
+:root {
+  --bg-1: #fff1e6;
+  --bg-2: #f6e3d6;
+  --panel: #fffdf8;
+  --ink: #1e2a2f;
+  --muted: #586a71;
+  --accent: #e95f3a;
+  --accent-soft: #ffd9cc;
+  --line: #d8d9d0;
+  --ok: #1d8f4d;
+  --bad: #b4362f;
+  --control-h: 44px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Be Vietnam Pro", sans-serif;
+  color: var(--ink);
+  background: radial-gradient(circle at 15% 10%, var(--bg-1), transparent 40%),
+    radial-gradient(circle at 80% 20%, #fbeed0, transparent 35%),
+    linear-gradient(145deg, #f8fbfc, var(--bg-2));
+  min-height: 100vh;
+}
+
+.ambient {
+  display: none;
+}
+
+.hero {
+  width: min(1100px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 2rem 0 1rem;
+  animation: rise 0.5s ease-out;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 0.2rem;
+}
+
+h1 {
+  margin: 0;
+  font-weight: 800;
+  font-size: clamp(1.7rem, 3vw, 2.8rem);
+}
+
+.hero p {
+  margin: 0.6rem 0;
+  color: var(--muted);
+}
+
+.layout {
+  width: min(1100px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 1rem 0;
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) 1fr;
+  gap: 1rem;
+}
+
+.panel {
+  background: color-mix(in srgb, var(--panel) 90%, white 10%);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 12px 25px rgba(34, 57, 61, 0.08);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.controls {
+  padding: 1rem;
+}
+
+.controls h2 {
+  margin-top: 0;
+}
+
+.controls section {
+  border-top: 1px dashed #d9ddd4;
+  padding-top: 0.8rem;
+  margin-top: 0.8rem;
+}
+
+.controls h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.4rem 0;
+  color: #314047;
+  line-height: 1.3;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chips label {
+  display: inline-flex;
+  border: 1px solid #d3d8c9;
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+  background: #fff;
+  margin: 0;
+}
+
+select,
+input,
+button {
+  font: inherit;
+}
+
+select,
+input:not([type="checkbox"]):not([type="radio"]) {
+  width: 100%;
+  border: 1px solid #cfd4c8;
+  border-radius: 10px;
+  padding: 0 0.65rem;
+  background: #fff;
+}
+
+select:not([multiple]),
+input:not([type="checkbox"]):not([type="radio"]) {
+  height: var(--control-h);
+}
+
+select[multiple] {
+  padding: 0.35rem;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  padding: 0.58rem 0.8rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+button:hover {
+  filter: brightness(1.03);
+  transform: translateY(-1px);
+}
+
+button.ghost {
+  background: #edf2e7;
+  color: #2b3b42;
+}
+
+.trainer {
+  padding: 1rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.tab {
+  background: #eef3f5;
+  color: #30414a;
+}
+
+.tab.active {
+  background: #233b41;
+  color: #fff;
+}
+
+.tabBody {
+  display: none;
+  margin-top: 1rem;
+  animation: fade 0.35s ease;
+}
+
+.tabBody.active {
+  display: block;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.65rem;
+  align-items: end;
+}
+
+.row > label {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  color: #314047;
+}
+
+.row > button,
+.inputActions button {
+  height: var(--control-h);
+  white-space: nowrap;
+}
+
+.inputActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+.bigPrompt {
+  margin: 1rem 0;
+  min-height: 96px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #d8ddd2;
+  background: linear-gradient(135deg, #fdfcf8, #f4f8f9);
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: clamp(2rem, 9vw, 4rem);
+}
+
+.promptWrap {
+  position: relative;
+}
+
+.streak {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.7rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #eef3f5;
+  color: #30414a;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.streak.hot {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.streak.bump {
+  animation: bump 0.3s ease;
+}
+
+@keyframes bump {
+  50% {
+    transform: scale(1.2);
+  }
+}
+
+.promptLine {
+  margin-top: 1.1rem;
+  font-size: 1.2rem;
+}
+
+#choosePrompt {
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  letter-spacing: 0.02em;
+}
+
+.optionGrid {
+  margin-top: 0.8rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(120px, 1fr));
+  gap: 0.55rem;
+}
+
+.optionBtn {
+  background: #fff;
+  border: 1px solid #d0d5ca;
+  color: #22323a;
+  min-height: 60px;
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 2rem;
+}
+
+.optionBtn.word {
+  font-size: 1.7rem;
+}
+
+.optionBtnCorrect {
+  border-color: #1d8f4d;
+  box-shadow: inset 0 0 0 2px rgba(29, 143, 77, 0.2);
+}
+
+.optionBtnWrong {
+  border-color: #b4362f;
+  box-shadow: inset 0 0 0 2px rgba(180, 54, 47, 0.2);
+  color: #b4362f;
+}
+
+.feedback {
+  min-height: 1.4rem;
+  margin: 0.85rem 0;
+  font-weight: 600;
+}
+
+.feedback.ok {
+  color: var(--ok);
+}
+
+.feedback.bad {
+  color: var(--bad);
+}
+
+.flashCard:hover {
+  transform: none;
+}
+
+.flashCard {
+  margin-top: 1rem;
+  gap: 0.5rem;
+  align-content: center;
+  width: 100%;
+  min-height: 220px;
+  border: 1px solid #d6ddcf;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #fffef8, #f0f4f7);
+  color: #1f2f36;
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: clamp(1.7rem, 8vw, 3rem);
+  display: grid;
+  place-items: center;
+}
+
+.chartBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: #eef3f5;
+}
+
+.segmented button {
+  background: transparent;
+  color: #30414a;
+  padding: 0.45rem 0.8rem;
+}
+
+.segmented button:hover {
+  transform: none;
+}
+
+.segmented button.active {
+  background: #233b41;
+  color: #fff;
+}
+
+.chartToggle {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  color: #314047;
+}
+
+.chartSection {
+  margin-top: 1.2rem;
+}
+
+.chartSection h3 {
+  margin: 0 0 0.55rem;
+  font-size: 1rem;
+}
+
+.kanaGrid {
+  display: grid;
+  grid-template-columns: 2.4rem repeat(var(--cols, 5), minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.kanaGrid .axis {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.kanaCell {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.15rem;
+  min-height: 68px;
+  padding: 0.35rem 0.2rem;
+  border: 1px solid #d8ddd2;
+  border-radius: 10px;
+  background: #fff;
+  color: #1f2f36;
+}
+
+.kanaCell:hover {
+  transform: none;
+  border-color: var(--accent);
+  background: #fff8f4;
+}
+
+.kanaCell.playing {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent-soft);
+}
+
+.kanaCell.empty {
+  border-style: dashed;
+  background: transparent;
+  cursor: default;
+}
+
+.kanaCell .kana {
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 1.7rem;
+  line-height: 1.1;
+}
+
+.kanaCell .kana .alt {
+  margin-left: 0.25rem;
+  color: var(--muted);
+}
+
+.kanaCell .romaji {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.hideRomaji .kanaCell .romaji {
+  visibility: hidden;
+}
+
+.typingStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.stat {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #d8ddd2;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.stat span {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.stat strong {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat strong span {
+  font-size: inherit;
+  color: inherit;
+}
+
+#typingTime.low {
+  color: var(--bad);
+}
+
+.typingStrip {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 1rem 0;
+  min-height: 110px;
+  padding: 0 1rem;
+  overflow: hidden;
+  border: 1px solid #d8ddd2;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fdfcf8, #f4f8f9);
+  font-family: "Noto Sans JP", sans-serif;
+  white-space: nowrap;
+}
+
+.typingStrip .w {
+  flex: none;
+  font-size: 1.5rem;
+  color: #9aa7ac;
+}
+
+.typingStrip .w.ok {
+  color: var(--ok);
+}
+
+.typingStrip .w.bad {
+  color: var(--bad);
+  text-decoration: line-through;
+}
+
+.typingStrip .w.current {
+  font-size: clamp(2rem, 6vw, 2.8rem);
+  color: var(--ink);
+  padding: 0.1rem 0.6rem;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+
+#typingInput.bad {
+  border-color: var(--bad);
+  color: var(--bad);
+  background: #fff6f5;
+}
+
+.typingResult {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #d8ddd2;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.typingResult h3 {
+  margin: 0 0 0.4rem;
+}
+
+.typingResult .big {
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.typingResult ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.typingResult li {
+  margin: 0.2rem 0;
+}
+
+.typingResult .kana {
+  font-family: "Noto Sans JP", sans-serif;
+}
+
+.writeBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.writeNav,
+.writeTools {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.writeNav select {
+  width: auto;
+  min-width: 9.5rem;
+}
+
+.writeNav button,
+.writeTools button {
+  height: var(--control-h);
+  white-space: nowrap;
+}
+
+.writeTools button[aria-pressed="true"] {
+  background: #233b41;
+  color: #fff;
+}
+
+.writeStage {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.writeBoard {
+  position: relative;
+  width: min(100%, 440px);
+  aspect-ratio: 1;
+  border: 2px solid #c9d2c3;
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: #fff;
+  /* Practice-paper guides: dashed centre cross + diagonals */
+  background-image:
+    linear-gradient(to right, transparent calc(50% - 0.5px), #e6c9bd calc(50% - 0.5px), #e6c9bd calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(50% - 0.5px), #e6c9bd calc(50% - 0.5px), #e6c9bd calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(45deg, transparent calc(50% - 0.5px), #f1e3dc calc(50% - 0.5px), #f1e3dc calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(-45deg, transparent calc(50% - 0.5px), #f1e3dc calc(50% - 0.5px), #f1e3dc calc(50% + 0.5px), transparent calc(50% + 0.5px));
+}
+
+.writeGuide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: min(72cqw, 320px);
+  line-height: 1;
+  color: rgba(35, 59, 65, 0.14);
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.15s ease;
+}
+
+.writeBoard {
+  container-type: inline-size;
+}
+
+.writeGuide.off {
+  opacity: 0;
+}
+
+.writeGuide.peek {
+  opacity: 1;
+  color: rgba(233, 95, 58, 0.35);
+}
+
+#writeCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+#writeCanvas.erasing {
+  cursor: cell;
+}
+
+.writeInfo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--control-h);
+}
+
+.writeRomaji {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #30414a;
+}
+
+#writeGrade {
+  height: var(--control-h);
+}
+
+.writeResult {
+  min-height: 1.5rem;
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+}
+
+.writeResult.ok {
+  color: var(--ok);
+}
+
+.writeResult.bad {
+  color: var(--bad);
+}
+
+.writeResult .kana {
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 1.15em;
+}
+
+.writeTally {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.writeGuide.reveal {
+  opacity: 1;
+  color: rgba(233, 95, 58, 0.35);
+}
+
+#writePeek {
+  height: var(--control-h);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.hint {
+  color: #586a71;
+  margin: 0.4rem 0;
+  font-size: 0.92rem;
+}
+
+.hidden {
+  display: none;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Language switch ---------- */
+.langSwitch {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  margin-bottom: 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--line);
+}
+
+.langSwitch a {
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  color: #30414a;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.langSwitch a:hover {
+  background: #fff;
+}
+
+.langSwitch a.home {
+  color: var(--muted);
+}
+
+.langSwitch a.active {
+  background: #233b41;
+  color: #fff;
+}
+
+/* ---------- Chinese-specific ---------- */
+.hz {
+  font-family: "Noto Sans JP", sans-serif;
+}
+
+code {
+  padding: 0 0.25rem;
+  border-radius: 4px;
+  background: #f3ede6;
+  font-size: 0.88em;
+}
+
+.hanziPrompt {
+  width: 100%;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.hanziPrompt:hover {
+  transform: none;
+  filter: none;
+}
+
+.hanziPrompt.listen,
+.hanziPrompt.playing {
+  color: var(--accent);
+}
+
+.inlineCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.6rem;
+  color: #314047;
+}
+
+.row > .inlineCheck {
+  display: inline-flex;
+  margin: 0;
+  align-self: center;
+}
+
+.row + .inlineCheck {
+  margin-top: 0.6rem;
+}
+
+.meaningHint {
+  margin: 0 0 0.8rem;
+  color: var(--muted);
+}
+
+.pinyinPreview {
+  min-height: 1.3rem;
+  margin: 0.4rem 0 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.feedback .hz {
+  font-size: 1.2em;
+}
+
+.choosePromptWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  min-height: 88px;
+  margin-top: 1rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid #d8ddd2;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fdfcf8, #f6f1ec);
+}
+
+.choosePrompt {
+  font-size: clamp(1.2rem, 3.5vw, 1.6rem);
+  font-weight: 700;
+}
+
+#choosePrompt.bigHz {
+  font-size: clamp(2.2rem, 8vw, 3.4rem);
+  font-weight: 500;
+}
+
+#choosePrompt.pinyinBig {
+  font-size: clamp(1.6rem, 5vw, 2.3rem);
+}
+
+.speakBtn {
+  height: var(--control-h);
+}
+
+.speakBtn.playing,
+.flashActions .playing {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.optionBtn.meaningOpt {
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 1.05rem;
+  padding: 0.6rem 0.8rem;
+}
+
+.optionBtn:disabled {
+  cursor: default;
+  transform: none;
+}
+
+.flashCard > span {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  text-align: center;
+}
+
+.flashCard .flashHz {
+  font-size: clamp(2.6rem, 10vw, 4.2rem);
+  line-height: 1.15;
+}
+
+.flashCard .flashMeaning {
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: clamp(1.2rem, 4vw, 1.6rem);
+  font-weight: 700;
+}
+
+.flashPinyin {
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.flashHv {
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.flashCard > span.hidden {
+  display: none;
+}
+
+.flashActions {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.6rem;
+}
+
+/* Tone trainer */
+.toneStage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 120px;
+  margin: 1rem 0;
+  border: 1px solid #d8ddd2;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fdfcf8, #f6f1ec);
+}
+
+.tonePlay {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  padding: 0;
+}
+
+.tonePlay.playing {
+  box-shadow: 0 0 0 6px var(--accent-soft);
+}
+
+.toneWord {
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: clamp(2.4rem, 9vw, 3.6rem);
+}
+
+.toneSyllables {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+.toneCol {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #d8ddd2;
+  cursor: pointer;
+}
+
+.toneCol.active {
+  border-color: var(--accent);
+}
+
+.toneSyl {
+  font-size: 1.7rem;
+  font-weight: 700;
+  min-width: 4ch;
+  text-align: center;
+}
+
+.toneSyl.ok {
+  color: var(--ok);
+}
+
+.toneSyl.bad {
+  color: var(--bad);
+}
+
+.toneBtns {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.toneBtn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: #eef3f5;
+  color: #30414a;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.toneBtn.picked {
+  background: #233b41;
+  color: #fff;
+}
+
+.toneBtn.answer {
+  box-shadow: inset 0 0 0 2px var(--ok);
+}
+
+.toneBtn:disabled {
+  cursor: default;
+  transform: none;
+}
+
+.toneActions {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.toneActions button {
+  height: var(--control-h);
+  min-width: 10rem;
+}
+
+/* Pinyin chart */
+.pyGroup {
+  margin: 0.7rem 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.pyGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 0.4rem;
+}
+
+.pyGrid.wide {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+
+.pyCell {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.15rem;
+  min-height: 84px;
+  padding: 0.45rem 0.3rem;
+  border: 1px solid #d8ddd2;
+  border-radius: 10px;
+  background: #fff;
+  color: #1f2f36;
+  text-align: center;
+}
+
+.pyCell:hover {
+  transform: none;
+  border-color: var(--accent);
+  background: #fff8f4;
+}
+
+.pyCell.playing {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent-soft);
+}
+
+.pyLabel {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.pyExample {
+  font-size: 0.9rem;
+}
+
+.pyExample .hz {
+  font-size: 1.15rem;
+}
+
+.pyTip {
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+/* Typing strip with hanzi + optional pinyin */
+.typingStrip .w {
+  display: grid;
+  justify-items: center;
+}
+
+.typingStrip .w small {
+  display: none;
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.typingStrip.showPinyin .w small {
+  display: block;
+}
+
+.typingStrip .w.current small {
+  font-size: 0.95rem;
+}
+
+.typingResult .hz {
+  font-size: 1.15em;
+}
+
+/* ---------- Course navigation ---------- */
+.courseNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.2rem 0 0.9rem;
+}
+
+.courseNav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.75);
+  color: #30414a;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.courseNav a b {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8rem;
+}
+
+.courseNav a:hover {
+  border-color: var(--accent);
+}
+
+.courseNav a.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.courseNav a.active b {
+  background: #fff;
+}
+
+.layout.single {
+  grid-template-columns: 1fr;
+}
+
+.inlineCheck.spaced {
+  margin-top: 0.7rem;
+}
+
+/* ---------- Overview page ---------- */
+.course {
+  width: min(1100px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 1rem 0 2rem;
+  display: grid;
+  gap: 1.2rem;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  padding: 1.3rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--panel) 92%, white 8%);
+  box-shadow: 0 12px 25px rgba(34, 57, 61, 0.08);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.step:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+
+.stepNo {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 800;
+}
+
+.stepGlyph {
+  font-size: 2.2rem;
+  color: var(--accent);
+  line-height: 1.1;
+}
+
+.step h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.step p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.stepGo {
+  margin-top: 0.3rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.lessonsPanel {
+  padding: 1.2rem;
+}
+
+.lessonsPanel h2 {
+  margin: 0;
+}
+
+.lessonList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.lessonItem {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+  grid-template-areas: "no text count" "no preview count";
+  align-items: center;
+  column-gap: 0.7rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #d8ddd2;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+}
+
+.lessonItem:hover {
+  border-color: var(--accent);
+  background: #fff8f4;
+}
+
+.lessonNo {
+  grid-area: no;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.lessonText {
+  grid-area: text;
+  display: grid;
+  min-width: 0;
+}
+
+.lessonText strong {
+  font-size: 1.05rem;
+}
+
+.lessonText small {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lessonPreview {
+  grid-area: preview;
+  color: #8a969b;
+  font-size: 0.9rem;
+}
+
+.lessonCount {
+  grid-area: count;
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.overviewSwitch {
+  margin-top: 0.8rem;
+}
+
+.courseIntro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0.8rem 0 0.2rem;
+}
+
+.courseIntro p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.goBtn {
+  padding: 0.55rem 1rem;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.lessonItem.last {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* ---------- Vocabulary page ---------- */
+.studyBar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 0.8rem 1rem;
+  padding: 0.9rem;
+  margin-bottom: 1rem;
+  border: 1px solid #ecd9cf;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fff8f3, #fdf3ec);
+}
+
+.studyStep {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.stepLabel {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.tabsLabel {
+  margin: 0 0 0.4rem;
+}
+
+.courseSwitch {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.courseBtn {
+  display: grid;
+  justify-items: start;
+  gap: 0.05rem;
+  min-width: 8.5rem;
+  padding: 0.5rem 0.8rem;
+  border: 2px solid #e2d6cd;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  text-align: left;
+}
+
+.courseBtn strong {
+  font-size: 1.15rem;
+}
+
+.courseBtn span {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.courseBtn small {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.courseBtn:hover {
+  transform: none;
+  border-color: var(--accent);
+}
+
+.courseBtn.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.courseBtn.active span,
+.courseBtn.active small {
+  color: #ffe6e1;
+}
+
+.lessonNav {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.4rem;
+}
+
+.lessonNav button {
+  height: var(--control-h);
+}
+
+.lessonNav button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+}
+
+.lessonNow {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 600;
+  color: #30414a;
+}
+
+.lessonGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+
+.controls .lessonChip span {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.controls .lessonChip {
+  margin: 0;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid #d8ddd2;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 0.85rem;
+  gap: 0.3rem;
+}
+
+.controls .lessonChip:has(input:checked) {
+  border-color: var(--accent);
+  background: #fff4f1;
+}
+
+.lessonQuick {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.lessonQuick button {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.85rem;
+}
+
+.lessonBlock {
+  margin-top: 1rem;
+}
+
+.lessonBlock h3 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.lessonBlock h3 small {
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.wordTable {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.wordRow {
+  display: grid;
+  grid-template-columns: 6.5rem 8rem minmax(0, 1fr) 9rem 2.4rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #e1e4dc;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  text-align: left;
+}
+
+.wordRow:hover {
+  transform: none;
+  border-color: var(--accent);
+  background: #fff8f4;
+}
+
+.wordRow.playing {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent-soft);
+}
+
+.wordRow .wHz {
+  font-size: 1.5rem;
+}
+
+.wordRow .wPy {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.wordRow .wHv {
+  color: var(--muted);
+  font-size: 0.88rem;
+  text-align: right;
+}
+
+/* Lesson view: collapsible parts, dialogues, character breakdown */
+.lessonViewBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}
+
+.lessonViewBar .hint {
+  flex: 1 1 260px;
+}
+
+.lessonViewBar .inlineCheck {
+  margin: 0;
+}
+
+.lessonPart {
+  margin-top: 0.6rem;
+  border: 1px solid #e6e1da;
+  border-radius: 14px;
+  background: #fffdfa;
+}
+
+.lessonPart > summary {
+  padding: 0.6rem 0.9rem;
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+  list-style: none;
+}
+
+.lessonPart > summary::-webkit-details-marker {
+  display: none;
+}
+
+.lessonPart > summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 1.1rem;
+  transition: transform 0.15s ease;
+}
+
+.lessonPart[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.lessonPart > :not(summary) {
+  margin: 0 0.8rem 0.8rem;
+}
+
+.dialogue {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.7rem;
+  border-radius: 12px;
+  background: #f7f3ee;
+}
+
+.dialogue + .dialogue {
+  margin-top: 0.6rem;
+}
+
+.dialogueHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.playAll {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.85rem;
+}
+
+.dLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  max-width: 88%;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+.dLine:hover {
+  transform: none;
+}
+
+.dLine.right {
+  flex-direction: row-reverse;
+  margin-left: auto;
+  text-align: right;
+}
+
+.dLine .who {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: #233b41;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.dLine.right .who {
+  background: var(--accent);
+}
+
+.dBody {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #e6e1da;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.dLine.playing .dBody,
+.dLine:hover .dBody {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.dZh {
+  font-size: 1.2rem;
+}
+
+.dPy,
+.sPy {
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.dVi {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.hidePinyin .dPy,
+.hidePinyin .sPy,
+.hidePinyin .wPy {
+  visibility: hidden;
+}
+
+.hidePinyin .dPy,
+.hidePinyin .sPy {
+  display: none;
+}
+
+.hideMeaning .dVi,
+.hideMeaning .sVi,
+.hideMeaning .wMean {
+  visibility: hidden;
+}
+
+.hideMeaning .dVi,
+.hideMeaning .sVi {
+  display: none;
+}
+
+.wordItem {
+  border-radius: 10px;
+}
+
+summary.wordRow {
+  cursor: pointer;
+  list-style: none;
+}
+
+summary.wordRow::-webkit-details-marker {
+  display: none;
+}
+
+.wordItem[open] > summary.wordRow {
+  border-color: var(--accent);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  background: #fff8f4;
+}
+
+.wSpeak {
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+}
+
+.wordParts {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.7rem;
+  border: 1px solid var(--accent);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  background: #fffaf6;
+}
+
+.wordParts > .hint {
+  margin: 0;
+}
+
+.charBreak {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.7rem;
+  border: 1px solid #ecdcd2;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.cbHead {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.cbChar {
+  width: 4.2rem;
+  height: 4.2rem;
+  padding: 0;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.cbChar.playing {
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.cbMeta {
+  display: grid;
+  gap: 0.1rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.cbMeta strong {
+  color: var(--accent);
+  font-size: 1.1rem;
+}
+
+.cbParts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.partGroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem;
+  border: 1px dashed #d8cfc6;
+  border-radius: 12px;
+}
+
+.plus {
+  color: #9aa7ac;
+  font-weight: 700;
+}
+
+.plus.small {
+  font-size: 0.8rem;
+}
+
+.partChip {
+  display: grid;
+  justify-items: center;
+  min-width: 5.2rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #e1e4dc;
+  border-radius: 10px;
+  background: #fbfbf8;
+  text-align: center;
+}
+
+.partChip.isRadical {
+  border-color: var(--accent);
+  background: #fff4f1;
+}
+
+.partChip.unknown {
+  opacity: 0.6;
+}
+
+.pGlyph {
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+
+.partChip small {
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.3;
+}
+
+.partChip.isRadical small:first-of-type {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.partChip small.role {
+  color: #233b41;
+  font-weight: 700;
+}
+
+.cbNote {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #3a4a51;
+}
+
+.credit {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+}
+
+/* ---------- Pinyin page ---------- */
+.toneCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0.7rem;
+}
+
+.toneCard {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 0.9rem;
+  border: 1px solid #d8ddd2;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.toneHead {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.toneMark {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.toneHead div {
+  display: grid;
+}
+
+.toneHead small {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.toneCard p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #3a4a51;
+  line-height: 1.45;
+}
+
+.contour {
+  width: 100%;
+  max-width: 160px;
+  height: auto;
+}
+
+.contour .grid {
+  stroke: #e3e6df;
+  stroke-width: 1;
+}
+
+.contour text {
+  fill: #9aa7ac;
+  font-size: 10px;
+}
+
+.contour .curve {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.contour .dot {
+  fill: var(--accent);
+}
+
+.toneExamples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.toneExamples button {
+  padding: 0.35rem 0.55rem;
+}
+
+.toneExamples button.playing {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.ruleGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0.7rem;
+}
+
+.ruleBox {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #d8ddd2;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.ruleGrid .ruleBox {
+  margin-top: 0;
+}
+
+.ruleBox h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+.ruleBox ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  line-height: 1.55;
+}
+
+.ruleBox i {
+  font-style: normal;
+  font-weight: 600;
+  color: #233b41;
+}
+
+.pairWhat {
+  margin: 0;
+  align-self: center;
+  font-weight: 700;
+}
+
+.pairAsk {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #30414a;
+}
+
+.optionBtn.pairOpt {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  min-height: 96px;
+}
+
+.pairPy {
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+/* ---------- Radicals page ---------- */
+.radFilters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.radFilters select {
+  width: auto;
+}
+
+.radFilters .inlineCheck {
+  margin: 0;
+}
+
+.row.row3 {
+  grid-template-columns: 1fr 1fr auto;
+}
+
+.radCell {
+  position: relative;
+}
+
+.radCell.common::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.radNo {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  color: #9aa7ac;
+  font-size: 0.7rem;
+}
+
+.radDetail {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  padding: 1rem;
+  border: 1px solid #d8ddd2;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fdfcf8, #f6f1ec);
+}
+
+.lessonNotes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.lessonNotes .ruleBox {
+  margin-top: 0;
+}
+
+.lessonNotes h4,
+.wordsHead {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+  color: var(--accent);
+}
+
+.sentence {
+  display: grid;
+  width: 100%;
+  gap: 0.1rem;
+  margin-top: 0.35rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #ebe6df;
+  border-radius: 10px;
+  background: #fffdf9;
+  color: var(--ink);
+  text-align: left;
+}
+
+.sentence:hover,
+.sentence.playing {
+  transform: none;
+  border-color: var(--accent);
+}
+
+.sentence .sZh {
+  font-size: 1.15rem;
+}
+
+.sentence .sPy {
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.sentence .sVi {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.lessonGroup h3 {
+  margin: 1rem 0 0.2rem;
+}
+
+.radDetail.empty {
+  display: block;
+  color: var(--muted);
+}
+
+.radBig {
+  width: 110px;
+  height: 110px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #d8ddd2;
+  color: var(--accent);
+  font-size: 4rem;
+  line-height: 1;
+  padding: 0;
+}
+
+.radBig.playing {
+  box-shadow: 0 0 0 5px var(--accent-soft);
+}
+
+.radInfo h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.radInfo p {
+  margin: 0.25rem 0;
+  color: var(--muted);
+}
+
+.radForm {
+  font-size: 1.3rem;
+  color: var(--ink);
+}
+
+.radExamples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.radExample {
+  display: grid;
+  justify-items: center;
+  min-width: 4.6rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #d8ddd2;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.radExample:hover,
+.radExample.playing {
+  transform: none;
+  border-color: var(--accent);
+}
+
+.radExample .hz {
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+.radExample .py {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.radExample .mean {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.radGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+
+.radCell {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  padding: 0.55rem 0.3rem;
+  border: 1px solid #d8ddd2;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.radCell:hover {
+  transform: none;
+  border-color: var(--accent);
+  background: #fff8f4;
+}
+
+.radCell.active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent-soft);
+}
+
+.radGlyph {
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+.radName {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.radMean {
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.optionBtn.radOpt {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  min-height: 86px;
+}
+
+.optionBtn.radOpt small {
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.findStage {
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.8rem 0;
+}
+
+.findChar {
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: clamp(3rem, 12vw, 4.6rem);
+  line-height: 1.1;
+}
+
+.findChar:hover {
+  transform: none;
+}
+
+.findChar.playing {
+  color: var(--accent);
+}
+
+.findInfo {
+  min-height: 1.3rem;
+  color: var(--muted);
+}
+
+.radFlashEx {
+  font-size: 1.6rem;
+  letter-spacing: 0.2em;
+}
+
+#radFlashBack {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+}
+
+#radFlashBack.hidden {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+  }
+
+  .row > button {
+    width: 100%;
+  }
+
+  .optionGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .kanaGrid {
+    grid-template-columns: 1.6rem repeat(var(--cols, 5), minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .kanaCell {
+    min-height: 56px;
+  }
+
+  .typingStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kanaCell .kana {
+    font-size: 1.3rem;
+  }
+
+  .toneBtn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .pyGrid {
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  }
+
+  .steps,
+  .lessonList {
+    grid-template-columns: 1fr;
+  }
+
+  .wordRow {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+  }
+
+  .wordRow .wMean {
+    grid-column: 2;
+  }
+
+  .wordRow .wHv {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .wordRow .wHz {
+    grid-row: span 3;
+  }
+
+  .radDetail {
+    grid-template-columns: 1fr;
+  }
+
+  .lessonGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .radFilters,
+  .row.row3 {
+    grid-template-columns: 1fr;
+  }
+
+  .studyBar {
+    grid-template-columns: 1fr;
+  }
+
+  .courseBtn {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .wordRow {
+    grid-template-columns: 4.5rem minmax(0, 1fr) 2.4rem;
+  }
+
+  .wordRow .wSpeak {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .dLine {
+    max-width: 100%;
+  }
+}
+
+/* ======================================================================
+   Japanese course (Minna no Nihongo I) — additions on top of the shared look
+   ====================================================================== */
+.jp {
+  font-family: "Noto Sans JP", sans-serif;
+}
+
+ruby rt {
+  font-size: 0.55em;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.noFurigana rt {
+  visibility: hidden;
+}
+
+/* Vocabulary table */
+.wordRow.jaWordRow {
+  grid-template-columns: minmax(9rem, 13rem) 8.5rem minmax(0, 1fr) 7.5rem 7.5rem;
+  cursor: pointer;
+}
+
+.wJa {
+  display: grid;
+  line-height: 1.25;
+}
+
+.wKana {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.wKanji {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.wType {
+  justify-self: end;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+.wType.t-1,
+.wType.t-2,
+.wType.t-3 {
+  color: #1f6f8b;
+  font-weight: 700;
+}
+
+.wType.t-i,
+.wType.t-na {
+  color: #8a5a00;
+  font-weight: 700;
+}
+
+.hideMeaning .wMean {
+  visibility: hidden;
+}
+
+/* Dialogues: speaker names instead of A/B circles */
+.dLine .who {
+  width: auto;
+  min-width: 2.4rem;
+  height: auto;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.dLine .who rt {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.dZh {
+  font-size: 1.12rem;
+  line-height: 2;
+}
+
+.sentence .sZh {
+  font-size: 1.1rem;
+  line-height: 2;
+}
+
+/* Prompts */
+.jpPrompt.meaningPrompt {
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: clamp(1.2rem, 3.5vw, 1.9rem);
+  padding: 0.5rem 1rem;
+  text-align: center;
+}
+
+.bigJa {
+  font-size: clamp(2rem, 6vw, 3rem);
+  display: inline-grid;
+  justify-items: center;
+}
+
+.promptKana {
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.optionBtn.jaOpt {
+  font-size: 1.3rem;
+}
+
+.flashJa {
+  font-size: clamp(2.2rem, 7vw, 3.4rem);
+  font-weight: 700;
+}
+
+.flashKana {
+  font-size: 1.3rem;
+  color: var(--muted);
+}
+
+input.wrongPrefix {
+  border-color: var(--bad);
+  box-shadow: 0 0 0 3px rgba(180, 54, 47, 0.15);
+}
+
+/* Exercises */
+.drillLesson + .drillLesson {
+  margin-top: 0.8rem;
+}
+
+.drillBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.4rem;
+}
+
+.drillScore {
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.drillScore.finished {
+  color: var(--ok);
+}
+
+.drillTitle {
+  margin: 1rem 0 0.4rem;
+  font-size: 1rem;
+}
+
+.drillList {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding-left: 1.6rem;
+}
+
+.drillItem {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #e6e1da;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.drillItem::marker {
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.drillItem.doneOk {
+  border-color: rgba(29, 143, 77, 0.45);
+  background: #f5fbf7;
+}
+
+.drillItem.doneLate {
+  border-color: #e7c9a6;
+  background: #fffaf2;
+}
+
+.drillHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.drillQ {
+  font-size: 1.15rem;
+  line-height: 2.1;
+}
+
+.gap {
+  display: inline-block;
+  min-width: 3.2em;
+  margin: 0 0.15em;
+  padding: 0 0.3em;
+  border-bottom: 2px solid var(--accent);
+  text-align: center;
+  color: var(--ok);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.drillOpts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.optionBtn.drillOpt {
+  min-height: 40px;
+  padding: 0.35rem 0.9rem;
+  font-size: 1rem;
+  line-height: 1.9;
+}
+
+.drillPlay {
+  min-height: 36px;
+}
+
+.drillNote {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.orderLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 48px;
+  padding: 0.35rem 0.5rem;
+  border: 1px dashed #cfd5cb;
+  border-radius: 10px;
+  background: #fbfbf8;
+}
+
+.orderLine.ok {
+  border-style: solid;
+  border-color: var(--ok);
+  background: #f1faf4;
+}
+
+.orderLine.bad {
+  border-style: solid;
+  border-color: var(--bad);
+  background: #fdf3f2;
+}
+
+.orderLine.shown {
+  border-style: solid;
+  border-color: #e7c9a6;
+}
+
+.orderHint {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.orderBank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
+.chunk {
+  min-height: 38px;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid #d8ddd2;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.9;
+}
+
+.chunk:hover {
+  border-color: var(--accent);
+}
+
+.chunk.placed {
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+
+.orderActions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+
+/* Conjugation */
+.conjForms {
+  margin: 0.4rem 0 0.8rem;
+}
+
+.conjForms label {
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.conjForms label small {
+  color: var(--muted);
+  font-size: 0.75rem;
+  vertical-align: baseline;
+}
+
+.conjAskRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.conjAskRow .conjAsk {
+  margin: 0;
+}
+
+.conjStage {
+  justify-content: center;
+}
+
+.conjPrompt {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  width: 100%;
+  margin: 0.5rem 0;
+  padding: 1rem;
+  border: 1px solid #d8ddd2;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fdfcf8, #f4f8f9);
+  color: var(--ink);
+}
+
+.conjPrompt:hover {
+  transform: none;
+  border-color: var(--accent);
+}
+
+.conjPrompt.playing {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.conjBase {
+  font-size: clamp(1.8rem, 6vw, 2.6rem);
+  font-weight: 700;
+}
+
+.conjKana {
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.conjMeaning {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.conjAsk {
+  margin: 0.2rem 0 0.6rem;
+  font-size: 1.05rem;
+}
+
+.conjAsk strong {
+  color: var(--accent);
+}
+
+.conjTable {
+  margin-top: 1rem;
+}
+
+@media (max-width: 900px) {
+  .wordRow.jaWordRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.2rem 0.6rem;
+  }
+
+  .wordRow.jaWordRow .wType,
+  .wordRow.jaWordRow .wHv {
+    justify-self: start;
+    text-align: left;
+  }
+}
+
+/* Grammar point followed by its examples */
+.grammarList {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding-left: 1.6rem;
+}
+
+.grammarPoint {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #e6e1da;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.grammarPoint::marker {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.grammarText {
+  margin: 0 0 0.15rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.grammarPoint .sentence {
+  margin: 0;
+  border-left: 3px solid var(--accent-soft);
+}
+
+/* Collapsible options panel */
+.controlsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.controlsHead h2 {
+  margin: 0;
+}
+
+.controlsToggle {
+  min-height: 34px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.88rem;
+}
+
+.layout.sideCollapsed {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.sideCollapsed #controlsBody {
+  display: none;
+}
+
+.sideCollapsed .controls {
+  align-self: start;
+  padding: 0.7rem 0.5rem;
+}
+
+.sideCollapsed .controlsHead {
+  flex-direction: column-reverse;
+}
+
+.sideCollapsed .controlsHead h2 {
+  writing-mode: vertical-rl;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .layout.sideCollapsed {
+    grid-template-columns: 1fr;
+  }
+
+  .sideCollapsed .controls {
+    padding: 0.7rem 1rem;
+  }
+
+  .sideCollapsed .controlsHead {
+    flex-direction: row;
+  }
+
+  .sideCollapsed .controlsHead h2 {
+    writing-mode: horizontal-tb;
+  }
+}
+
+/* Romaji toggle (lesson tab) */
+.hideRomaji .dPy,
+.hideRomaji .sPy {
+  display: none;
+}
+
+.hideRomaji .wPy {
+  visibility: hidden;
+}
+
+/* ======================================================================
+   Mimikara Oboeru N2 (n2.html) — word cards, collocations, examples
+   ====================================================================== */
+.n2Grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.n2Word {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid #e6e1da;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.n2Head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.6rem;
+}
+
+.n2No {
+  min-width: 2.6rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: #8f3518;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.n2Ja {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  min-height: 0;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+}
+
+.n2Ja:hover,
+.n2Ja.playing {
+  transform: none;
+  border-color: var(--accent);
+  background: #fff8f4;
+}
+
+.n2Label {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.n2Kana {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.n2Romaji {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.n2Head .wType {
+  margin-left: auto;
+}
+
+.wType.t-adv {
+  color: #6b4fa0;
+  font-weight: 700;
+}
+
+.wType.t-s {
+  color: #4f6b2a;
+  font-weight: 700;
+}
+
+.n2Mean {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.7rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+.n2Hv {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #8a5a00;
+}
+
+.n2Row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+}
+
+.n2Tag {
+  flex: 0 0 auto;
+  padding: 0.05rem 0.45rem;
+  border-radius: 6px;
+  background: #f1eee8;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.n2Coll {
+  min-height: 0;
+  padding: 0.05rem 0.55rem;
+  border: 1px solid #ecdcd2;
+  border-radius: 999px;
+  background: #fffaf6;
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.9;
+}
+
+.n2Coll:hover,
+.n2Coll.playing {
+  transform: none;
+  border-color: var(--accent);
+}
+
+.n2Ex {
+  display: grid;
+  justify-items: start;
+  gap: 0.15rem;
+  min-height: 0;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-left: 3px solid var(--accent-soft);
+  border-radius: 0 10px 10px 0;
+  background: #fbfaf7;
+  color: var(--ink);
+  font-weight: 400;
+  text-align: left;
+}
+
+.n2Ex:hover,
+.n2Ex.playing {
+  transform: none;
+  border-left-color: var(--accent);
+  background: #fff8f4;
+}
+
+.n2ExJa {
+  font-size: 1.05rem;
+  line-height: 2;
+}
+
+.n2Hl {
+  color: #b8401c;
+  font-weight: 700;
+}
+
+u.n2Hl {
+  color: inherit;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+.n2ExVi {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.n2Rel {
+  font-size: 0.95rem;
+}
+
+/* Display toggles (classes on <body>) */
+.hideMeaning .n2MeanText,
+.hideMeaning .n2ExVi {
+  visibility: hidden;
+}
+
+.hideHv .n2Hv,
+.hideColl .n2Colls,
+.hideEx .n2Ex,
+.hideRomaji .n2Romaji {
+  display: none;
+}
+
+/* Exercises: "choose the sentence that uses the word correctly" */
+.n2UseWord {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.drillOpts.n2Stack {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.n2Stack .optionBtn.drillOpt {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+/* Trainers */
+.jpPrompt.exPrompt {
+  padding: 0.6rem 1rem;
+}
+
+.n2InputEx {
+  font-size: clamp(1.1rem, 3vw, 1.45rem);
+  line-height: 2.1;
+}
+
+.n2FlashColl {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.n2FlashEx {
+  font-size: 1rem;
+  line-height: 2;
+}
+
+.n2FlashExVi {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.pageNote {
+  width: min(1100px, calc(100% - 2rem));
+  margin: 0 auto 2rem;
+}
+
+@media (max-width: 900px) {
+  .n2Grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* N2: words with several senses ①② */
+.n2Sense {
+  display: grid;
+  gap: 0.35rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed #ecdcd2;
+}
+
+.n2SenseHead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+.n2SenseNo {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.lessonItem.pending {
+  opacity: 0.55;
+  border-style: dashed;
+}

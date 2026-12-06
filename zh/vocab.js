@@ -1695,7 +1695,46 @@ function bindEvents() {
   });
 }
 
+// ---------- Collapsible options panel ----------
+
+const SIDEBAR_KEY = "hanziSidebarHidden";
+
+function setSidebar(collapsed, remember = true) {
+  $("layout").classList.toggle("sideCollapsed", collapsed);
+  const btn = $("controlsToggle");
+  btn.textContent = collapsed ? "Mở" : "Thu gọn";
+  btn.title = collapsed ? "Mở khung tuỳ chọn" : "Thu gọn khung tuỳ chọn";
+  btn.setAttribute("aria-expanded", String(!collapsed));
+  if (!remember) return;
+  try {
+    localStorage.setItem(SIDEBAR_KEY, collapsed ? "1" : "0");
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+function bindSidebar() {
+  const collapsed = () => $("layout").classList.contains("sideCollapsed");
+  $("controlsToggle").addEventListener("click", () => {
+    setSidebar(!collapsed());
+    if (activeTab() === "write") resizeBoard();
+  });
+  $("controlsTitle").addEventListener("click", () => {
+    if (!collapsed()) return;
+    setSidebar(false);
+    if (activeTab() === "write") resizeBoard();
+  });
+  let hidden = false;
+  try {
+    hidden = localStorage.getItem(SIDEBAR_KEY) === "1";
+  } catch {
+    hidden = false;
+  }
+  setSidebar(hidden, false);
+}
+
 function init() {
+  bindSidebar();
   // vocab.html?course=hsk2 opens a course; ?lesson=<id> opens one lesson.
   // Without parameters, reopen the last course / lesson.
   const params = new URLSearchParams(location.search);

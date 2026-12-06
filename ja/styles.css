@@ -816,3 +816,49 @@ button.ghost {
     font-size: 1.3rem;
   }
 }
+
+/* ---------- Course navigation (shared look with the lesson pages) ---------- */
+.courseNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.2rem 0 0.9rem;
+}
+
+.courseNav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.75);
+  color: #30414a;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.courseNav a b {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8rem;
+}
+
+.courseNav a:hover {
+  border-color: var(--accent);
+}
+
+.courseNav a.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.courseNav a.active b {
+  background: #fff;
+}

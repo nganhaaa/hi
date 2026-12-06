@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mimikara Oboeru N2 · Từ vựng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="course.css?v=20261207b">
+</head>
+<body>
+  <header class="hero">
+    <nav class="langSwitch" aria-label="Chọn ngôn ngữ">
+      <a href="../index.html" class="home" aria-label="Trang chủ">⌂ Trang chủ</a>
+      <a href="index.html" class="active" aria-current="page">日本語 · Tiếng Nhật</a>
+      <a href="../zh/index.html">中文 · Tiếng Trung</a>
+    </nav>
+    <nav class="courseNav" aria-label="Lộ trình">
+      <a href="index.html">Tổng quan</a>
+      <a href="kana.html"><b>1</b> Hiragana &amp; Katakana</a>
+      <a href="lessons.html"><b>2</b> Minna no Nihongo I</a>
+      <a href="n2.html" class="active" aria-current="page"><b>3</b> Từ vựng N2</a>
+    </nav>
+    <p class="eyebrow">耳から覚える 語彙トレーニング N2 · Phần 3</p>
+    <h1>Từ vựng N2 theo Mimikara Oboeru</h1>
+    <p>Từ vựng chia theo từ loại như sách. Mỗi từ có cách đọc, nghĩa, âm Hán Việt, cụm hay dùng cùng và câu ví dụ. Làm bài tập dạng đề JLPT (điền từ, gần nghĩa, cách dùng), rồi luyện nhập từ, trắc nghiệm và flashcard.</p>
+  </header>
+
+  <main class="layout" id="layout">
+    <aside class="panel controls">
+      <div class="controlsHead">
+        <h2 id="controlsTitle">Tuỳ chọn</h2>
+        <button type="button" id="controlsToggle" class="ghost controlsToggle" aria-expanded="true" aria-controls="controlsBody">Thu gọn</button>
+      </div>
+      <div id="controlsBody">
+
+      <section>
+        <h3>Phạm vi luyện từ</h3>
+        <label><input type="radio" name="scope" value="unit" checked> Unit đang chọn ở trên</label>
+        <label><input type="radio" name="scope" value="upto"> Từ unit 1 đến unit đang chọn</label>
+        <label><input type="radio" name="scope" value="multi"> Ôn nhiều unit cùng lúc</label>
+      </section>
+
+      <section id="unitPickerWrap" class="hidden">
+        <h3>Chọn các unit cần ôn</h3>
+        <div id="unitPicker" class="lessonGrid"></div>
+        <div class="lessonQuick">
+          <button type="button" id="unitAll" class="ghost">Chọn hết</button>
+          <button type="button" id="unitNone" class="ghost">Bỏ chọn</button>
+        </div>
+      </section>
+
+      <section>
+        <h3>Loại từ</h3>
+        <label><input type="checkbox" id="typeNoun" checked> Danh từ, từ Katakana</label>
+        <label><input type="checkbox" id="typeVerb" checked> Động từ</label>
+        <label><input type="checkbox" id="typeAdj" checked> Tính từ</label>
+        <label><input type="checkbox" id="typeAdv" checked> Phó từ</label>
+      </section>
+
+      <section>
+        <h3>Hiển thị</h3>
+        <label><input type="checkbox" id="toggleFurigana" checked> Furigana trên chữ Hán</label>
+        <label><input type="checkbox" id="toggleMeaning" checked> Nghĩa tiếng Việt</label>
+        <label><input type="checkbox" id="toggleHv" checked> Âm Hán Việt</label>
+        <label><input type="checkbox" id="toggleColl" checked> Cụm hay dùng</label>
+        <label><input type="checkbox" id="toggleEx" checked> Câu ví dụ</label>
+        <label><input type="checkbox" id="toggleRomaji"> Romaji của từ</label>
+        <p class="hint">Ô trả lời nhận romaji (<code>jinsei</code>), kana hoặc chữ Hán. Âm dài gõ lặp nguyên âm: <code>kyuuryou</code>.</p>
+      </section>
+
+      <section>
+        <h3>Tổng hợp</h3>
+        <p id="poolStats">Đang tải dữ liệu...</p>
+      </section>
+      </div>
+    </aside>
+
+    <section class="panel trainer">
+      <div class="studyBar">
+        <div class="studyStep">
+          <span class="stepLabel">① Chọn unit</span>
+          <div class="lessonNav">
+            <button type="button" id="unitPrev" class="ghost" aria-label="Unit trước">◀</button>
+            <select id="unitSelect" aria-label="Chọn unit"></select>
+            <button type="button" id="unitNext" class="ghost" aria-label="Unit sau">▶</button>
+          </div>
+        </div>
+        <p id="unitNow" class="lessonNow"></p>
+      </div>
+      <p class="stepLabel tabsLabel">② Học và luyện tập</p>
+      <div class="tabs">
+        <button class="tab active" data-tab="list">Từ vựng</button>
+        <button class="tab" data-tab="drill">Bài tập</button>
+        <button class="tab" data-tab="input">Nhập từ</button>
+        <button class="tab" data-tab="choose">Trắc nghiệm</button>
+        <button class="tab" data-tab="flash">Flashcard</button>
+      </div>
+
+      <div class="tabBody active" id="tab-list">
+        <div class="lessonViewBar">
+          <span class="hint">Bấm vào từ, cụm từ hoặc câu ví dụ để nghe. Tắt "Nghĩa" để tự kiểm tra.</span>
+          <label class="inlineCheck"><input type="checkbox" id="lvRomaji"> Romaji</label>
+          <label class="inlineCheck"><input type="checkbox" id="lvMeaning" checked> Nghĩa tiếng Việt</label>
+        </div>
+        <div id="listBody"></div>
+      </div>
+
+      <div class="tabBody" id="tab-drill">
+        <div class="lessonViewBar">
+          <span class="hint">Ba dạng câu hỏi từ vựng của JLPT: điền từ vào chỗ trống, chọn từ gần nghĩa, chọn câu dùng từ đúng. Chỉ tính điểm khi đúng ngay lần đầu.</span>
+        </div>
+        <div id="drillBody"></div>
+      </div>
+
+      <div class="tabBody" id="tab-input">
+        <div class="row">
+          <label>Chế độ câu hỏi
+            <select id="inputMode">
+              <option value="meaning">Nghĩa tiếng Việt → gõ từ tiếng Nhật</option>
+              <option value="example">Câu ví dụ có chỗ trống → gõ từ</option>
+              <option value="kanji">Chữ Hán → gõ cách đọc</option>
+              <option value="listen">Nghe → gõ lại</option>
+            </select>
+          </label>
+          <button id="inputNextBtn" class="ghost">Câu mới</button>
+        </div>
+
+        <div class="promptWrap">
+          <button type="button" id="inputPrompt" class="bigPrompt jpPrompt" title="Bấm để nghe">...</button>
+          <span id="inputStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="inputStreakCount">0</strong></span>
+        </div>
+        <p id="inputHint" class="meaningHint"></p>
+
+        <form id="inputForm" class="row">
+          <input id="inputAnswer" placeholder="Gõ romaji hoặc kana, VD: jinsei" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <div class="inputActions">
+            <button type="submit">Kiểm tra</button>
+            <button type="button" id="inputRevealBtn" class="ghost">Ra đáp án</button>
+          </div>
+        </form>
+        <p id="inputFeedback" class="feedback"></p>
+      </div>
+
+      <div class="tabBody" id="tab-choose">
+        <div class="row">
+          <label>Kiểu câu hỏi
+            <select id="chooseMode">
+              <option value="ja2meaning">Tiếng Nhật → nghĩa</option>
+              <option value="meaning2ja">Nghĩa → tiếng Nhật</option>
+              <option value="kanji2kana">Chữ Hán → cách đọc</option>
+              <option value="audio2ja">Nghe → tiếng Nhật</option>
+            </select>
+          </label>
+          <button id="chooseNextBtn" class="ghost">Câu mới</button>
+        </div>
+
+        <div class="choosePromptWrap promptWrap">
+          <span id="choosePrompt" class="choosePrompt">...</span>
+          <span id="chooseStreak" class="streak" title="Số câu đúng liên tiếp (đúng ngay lần đầu)">🔥 <strong id="chooseStreakCount">0</strong></span>
+          <button type="button" id="chooseSpeak" class="ghost speakBtn hidden" aria-label="Nghe lại">🔊 Nghe</button>
+        </div>
+        <div id="chooseOptions" class="optionGrid"></div>
+        <p id="chooseFeedback" class="feedback"></p>
+      </div>
+
+      <div class="tabBody" id="tab-flash">
+        <div class="row">
+          <label>Mặt trước
+            <select id="flashFront">
+              <option value="ja">Tiếng Nhật</option>
+              <option value="meaning">Nghĩa tiếng Việt</option>
+            </select>
+          </label>
+          <button id="flashNextBtn" class="ghost">Thẻ tiếp theo</button>
+        </div>
+
+        <button id="flashCard" class="flashCard" type="button">
+          <span id="flashFrontFace">...</span>
+          <span id="flashBackFace" class="flashBack hidden"></span>
+        </button>
+        <div class="flashActions">
+          <button type="button" id="flashSpeak" class="ghost">🔊 Nghe phát âm</button>
+        </div>
+        <p class="hint">Bấm vào thẻ để lật. Mặt sau có cụm hay dùng và câu ví dụ.</p>
+      </div>
+    </section>
+  </main>
+
+  <p class="hint pageNote">Thứ tự và số từ (001–1160) theo sách Mimikara Oboeru N2, 14 unit; đang soạn dần từng unit. Nghĩa tiếng Việt, cụm từ, câu ví dụ và bài tập do app tự soạn (trừ những từ đã dùng câu ví dụ của sách).</p>
+
+  <script src="n2-data.js?v=20261207d"></script>
+  <script src="n2-u01.js?v=20261207b"></script>
+  <script src="n2-exercises.js?v=20261207a"></script>
+  <script src="common.js?v=20261206c"></script>
+  <script src="n2.js?v=20261207c"></script>
+</body>
+</html>

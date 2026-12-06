@@ -2,7 +2,7 @@
 
 Web app học ngôn ngữ cho người Việt, gồm hai phần **hoàn toàn tách biệt**:
 
-- **Tiếng Nhật** (`ja/`): Hiragana Katakana Lab. Học mặt chữ kana.
+- **Tiếng Nhật** (`ja/`): lộ trình Kana (Hiragana Katakana Lab) → giáo trình **Minna no Nihongo I (みんなの日本語 初級I)**, 25 bài → từ vựng **N2 theo Mimikara Oboeru (耳から覚える 語彙トレーニング N2)**, 12 unit.
 - **Tiếng Trung** (`zh/`): khoá học theo giáo trình **HSK Standard Course 1–2 (HSK标准教程)**. Lộ trình: Pinyin & thanh điệu → Bộ thủ → Bài học & từ vựng.
 
 Trang chủ `index.html` ở thư mục gốc cho chọn một trong hai. Toàn bộ giao diện, nội dung và thông báo đều bằng **tiếng Việt**.
@@ -30,8 +30,18 @@ index.html            Trang chủ: 2 thẻ Tiếng Nhật / Tiếng Trung, hiệ
 serve.py              Server dev không cache
 tools/
   build-hanzi-parts.js  Tạo lại zh/hanzi-parts.js + kiểm tra pinyin bài khoá (xem §5.6)
-ja/                   App tiếng Nhật (một trang)
-  index.html  styles.css  app.js
+ja/                   Khoá tiếng Nhật
+  index.html          Tổng quan: 3 bước + danh sách 25 bài Minna + 12 unit N2
+  kana.html  styles.css  app.js   Phần 1: Hiragana Katakana Lab (trang cũ, CSS riêng)
+  lessons.html lessons.js         Phần 2: Bài học Minna no Nihongo I
+  common.js           Kana ↔ romaji, furigana, kiểm tra đáp án, chia động từ/tính từ, phát âm ja-JP
+  mnn-data.js         25 bài: từ vựng, ngữ pháp, mẫu câu
+  mnn-texts.js        Bài khoá (hội thoại tự soạn)
+  mnn-exercises.js    Bài tập từng bài (tự soạn theo dạng bài tập trong sách)
+  n2.html n2.js                   Phần 3: Từ vựng N2 (Mimikara Oboeru)
+  n2-data.js          12 unit N2: từ, nghĩa, Hán Việt, cụm hay dùng, câu ví dụ, từ liên quan
+  n2-exercises.js     Bài tập N2 (điền từ / gần nghĩa / cách dùng)
+  course.css          CSS cho index/lessons/n2 (sao từ zh/styles.css, đổi màu cam + font Noto Sans JP, thêm phần riêng ở cuối)
 zh/                   Khoá tiếng Trung (nhiều trang, dùng chung CSS + JS)
   index.html          Tổng quan: 3 bước + danh sách bài theo giáo trình (tab HSK 1 / HSK 2)
   pinyin.html  pinyin.js          Phần 1: Pinyin & thanh điệu
@@ -45,7 +55,7 @@ zh/                   Khoá tiếng Trung (nhiều trang, dùng chung CSS + JS)
   styles.css          CSS chung cho mọi trang zh/
 ```
 
-Trang chủ, `ja/` và `zh/` dùng CSS riêng. Nút chuyển ngôn ngữ (`.langSwitch`) có ở đầu cả ba.
+Trang chủ, `ja/` và `zh/` dùng CSS riêng (`ja/kana.html` dùng `ja/styles.css`, các trang khoá học Nhật dùng `ja/course.css`). Nút chuyển ngôn ngữ (`.langSwitch`) có ở đầu cả ba.
 
 ## 3. Quy ước code chung
 
@@ -59,12 +69,17 @@ Trang chủ, `ja/` và `zh/` dùng CSS riêng. Nút chuyển ngôn ngữ (`.lang
   - `kanaTypingBest`: kỷ lục WPM tiếng Nhật.
   - `hanziTypingBest`: kỷ lục WPM tiếng Trung.
   - `hanziVocabLast`: `{ course, lessonByCourse: { hsk1: id, hsk2: id } }`, tức giáo trình và bài đang học.
+  - `mnnLast`: `{ lesson }`, bài Minna đang học (`m1`…`m25` hoặc `"all"`).
+  - `n2Last`: `{ unit }`, unit N2 đang học (`n2-1`…`n2-12` hoặc `"all"`).
+  - `mnnSidebarHidden` / `n2SidebarHidden` / `hanziSidebarHidden`: `"1"` khi khung Tuỳ chọn ở `ja/lessons.html` / `ja/n2.html` / `zh/vocab.html` đang thu gọn (nút Thu gọn / Mở).
 - Tab dùng `.tab[data-tab=X]` và `#tab-X.tabBody`. Streak dùng badge `.streak` + `bumpStreak()`, có hiệu ứng `.bump`.
 - Khi bản sửa có thể thấy được trên giao diện, hãy kiểm tra bằng Chrome headless (§7) trước khi báo xong.
 
-## 4. App tiếng Nhật (`ja/`)
+## 4. Tiếng Nhật (`ja/`)
 
-Một trang, toàn bộ logic nằm trong `ja/app.js`.
+### 4.1 Kana Lab (`ja/kana.html`)
+
+Một trang, toàn bộ logic nằm trong `ja/app.js`. (Trước đây là `ja/index.html`; giờ `index.html` là trang tổng quan.) `app.js` **không** dùng `ja/common.js`. Hai file có bảng romaji/`tokenizeKana` riêng, cố ý để không đụng vào app kana đã ổn định.
 
 - **Bộ lọc** (sidebar): Hiragana/Katakana; phạm vi theo bảng, theo hàng hoặc chọn lẻ; các tuỳ chọn dakuten, handakuten, っ, chữ nhỏ (ゃゅょ), "chỉ hàng K".
 - **Câu hỏi về từ** chỉ dùng từ mà *mọi* chữ đều nằm trong pool đã lọc (`buildWordPool`, cho phép ー).
@@ -89,6 +104,72 @@ Một trang, toàn bộ logic nằm trong `ja/app.js`.
   - Hướng chấm theo nét bằng dữ liệu KanjiVG đã thử rồi **gỡ bỏ**: chấm quá khắt khe và mẫu xấu hơn.
   - `showWriteChar` tắt transition trước khi đổi chữ. Nếu không, ở chế độ "Tự viết" chữ mẫu sẽ loé lên một thoáng khi sang chữ mới.
   - Ô chọn chữ chỉ hiện romaji, không hiện kana, để khỏi lộ đáp án.
+
+### 4.2 Minna no Nihongo I (`lessons.html`, `lessons.js`)
+
+- **Thứ tự script:** `mnn-data.js` → `mnn-texts.js` → `mnn-exercises.js` → `common.js` → `lessons.js`. Trang `index.html` chỉ nạp `mnn-data.js` và `mnn-exercises.js`.
+- **Dữ liệu bài (`mnn-data.js`):** `MNN_LESSONS` (bài 1–9 trong mảng, bài 10–25 thêm bằng `MNN_LESSONS.push`). Mỗi bài có dạng `{ id: "m1", no, title, titleVi, grammar, words }`, trong đó `grammar = [[điểm ngữ pháp, [[câu ví dụ có furigana, nghĩa], …]], …]`. Tab Bài học hiện từng điểm ngữ pháp, câu ví dụ nằm ngay bên dưới (người dùng yêu cầu bố cục này). Mỗi điểm cần ít nhất một ví dụ.
+  - Từ: `[kana, kanji ("" nếu không có), nghĩa, Hán Việt, loại]`, với loại = `"1" | "2" | "3"` (nhóm động từ, động từ ghi ở thể ます), `"i"`, `"na"` (tính từ) hoặc để trống.
+  - **Loại từ phải đúng**, vì engine chia động từ dựa vào nó. Ví dụ: おきます (起) nhóm 2, かります nhóm 2, かえります nhóm 1, động từ có 来ます thuộc nhóm 3.
+  - Kana của động từ không có dấu cách (`もっていきます`), vì `conjugate` thay đuôi theo ký tự cuối.
+- **Furigana:** câu viết dạng `私[わたし]は 学生[がくせい]です`. `RUBY_RE` bắt một cụm chữ Hán đứng trước `[đọc]`. Nếu cụm bắt đầu bằng số thì số được tính vào cụm: `1,800円[せんはっぴゃくえん]`, `2[ふた]つ目[め]`. Vì vậy cách đọc phải bao luôn phần số. Các hàm: `rubyNodes`, `jaSpan`, `plainText` (bỏ cách đọc, dùng cho TTS), `readingText`.
+- **Romaji của câu:** `sentenceRomaji(text)` dựng romaji từ câu có furigana. Các quy tắc:
+  - は/へ/を viết ngoài ngoặc, đứng cuối từ, được đọc là wa/e/o. Cách đọc trong ngoặc luôn giữ nguyên.
+  - Tách thành từ riêng: trợ từ đứng sau chữ Hán/katakana, ～さん → `-san`, です và các đuôi か/よ/ね/から/が sau です・ます.
+  - Đây là heuristic: tên riêng không viết hoa và một số chỗ vẫn dính liền.
+  
+  Ô "Romaji" trên thanh tab Bài học và ô "Romaji (từ và câu)" ở khung Tuỳ chọn dùng chung `state.romaji` và được đồng bộ với nhau. Tắt thì thêm class `hideRomaji` vào `#listBody`.
+- **Bài khoá (`mnn-texts.js`):** `MNN_TEXTS[id] = [[tiêu đề, [[người nói, câu, nghĩa], …]], …]`. Người nói đầu tiên đứng bên trái. Nhân vật do app tự đặt (ナム, リン, 田中, 佐藤先生…), **không dùng nhân vật hay hội thoại của sách**.
+- **Bài tập (`mnn-exercises.js`):** mỗi bài khoảng 11–12 câu, cả giáo trình 288 câu. Phương án đầu tiên là đáp án đúng, khi hiển thị sẽ được xáo trộn.
+  - `["c", câu có （　）, [đúng, sai…], nghĩa]`: điền chỗ trống / chọn đáp án.
+  - `["o", [các cụm theo đúng thứ tự], nghĩa]`: sắp xếp câu. Chỉ dùng câu có **một** thứ tự đúng duy nhất.
+  - `["l", câu đọc bằng TTS, [câu trả lời đúng, sai…], nghĩa]`: nghe rồi chọn câu trả lời.
+  - Chỉ cộng điểm khi đúng ngay lần đầu. Phương án sai không được trùng nhau và không được cũng đúng.
+- **`common.js`:**
+  - `tokenizeKana` nhận cả katakana, ー (lặp nguyên âm hoặc gõ `-`), ティ/フォ…, っ, ん.
+  - `answerMatches(target, input)` chấp nhận romaji, kana hoặc kanji. `answerPrefix` dùng để tô đỏ ô nhập khi gõ sai.
+  - `ROMAJI_OVERRIDES` xử lý こんにちは/こんばんは.
+  - `conjugate(word, formId)` trả về `{ answers: [{kana, kanji}], rule }`. Danh sách dạng nằm trong `FORMS`, mỗi dạng có `from` = bài bắt đầu học dạng đó. Các trường hợp đặc biệt: いきます → いって, あります → ない, いい → よ…, 来ます → こない/くる.
+- **Các tab:**
+  - **Bài học:** bài khoá, ngữ pháp & mẫu câu, từ vựng.
+  - **Bài tập.**
+  - **Nhập từ:** nghĩa → từ, kanji → cách đọc, kana → romaji, nghe → gõ.
+  - **Trắc nghiệm:** đáp án nhiễu ưu tiên cùng loại từ.
+  - **Flashcard.**
+  - **Chia động từ:** dùng động từ và tính từ từ bài 1 đến bài đang chọn. Mặc định chọn các dạng được học ở chính bài đó. `NO_TAI` loại những động từ không đi với ～たい.
+- **Phạm vi luyện từ:** bài đang chọn, từ bài 1 đến bài đang chọn, hoặc tick nhiều bài. URL: `lessons.html?lesson=m3&tab=drill`.
+
+### 4.3 Từ vựng N2 · Mimikara Oboeru (`n2.html`, `n2.js`)
+
+- **Thứ tự script:** `n2-data.js` → `n2-u01.js` … (từng file unit đã soạn) → `n2-exercises.js` → `common.js` → `n2.js`. `index.html` cũng nạp `n2-data.js`, các file unit và `n2-exercises.js`. Trang này không nạp dữ liệu Minna; `common.js` vẫn chạy được vì `ALL_LESSONS` chỉ dựng khi có `MNN_LESSONS`. `n2.js` dùng các helper của `common.js` (romaji, `answerMatches`, furigana, `speak`) và có dữ liệu riêng: `UNITS`, `WORDS`, `N2_TYPE_NAMES`.
+- **Theo đúng sách:** 14 unit, 1160 từ, số thứ tự 001–1160. Mục lục từ (số | từ | cách đọc) nằm ở `tools/mimikara-n2-wordlist.txt`, lấy từ các danh sách tổng hợp trên mạng (tiengnhatvui, learnjp), không phải từ sách. Tên unit (名詞 A…) và ranh giới unit là suy ra theo từ loại, cần xác nhận lại với sách.
+- **Đang soạn dần từng unit.** Đã xong: Unit 1 (001–100). Unit chưa có file thì hiện "đang soạn" và bị khoá trong ô chọn.
+- **Dữ liệu:**
+  - `n2-data.js` chứa mục lục `N2_UNITS = [{ id: "n2-1", no, from, to, title, titleVi }]` và `N2_WORDS = {}`.
+  - Mỗi unit có một file `n2-uXX.js` với `N2_WORDS["n2-X"] = [...]`, đủ số từ và đúng thứ tự sách. Số thứ tự của từ là `from + vị trí`.
+  - Khi thêm unit: tạo file, thêm `<script>` vào `n2.html` và `index.html`, thêm bài tập vào `n2-exercises.js`, rồi chạy **`node tools/check-n2.js`** (kiểm tra số từ, thứ tự và cách đọc so với mục lục, furigana, `{}`, bài tập).
+  - Dữ liệu cũ (360 từ soạn theo trí nhớ) lưu ở `tools/n2-legacy-data.js` và `tools/n2-legacy-exercises.js`. Không trang nào nạp hai file này. Khi soạn unit mới, lấy lại nội dung của từ nào có trong đó.
+  - Từ: `[kana, kanji, nghĩa, Hán Việt, loại, [cụm hay dùng], câu ví dụ, nghĩa câu ví dụ, từ liên quan?]`.
+  - Loại: `""` danh từ, `"s"` danh từ + する, `"1" | "2" | "3"` động từ (**thể từ điển**, khác Minna), `"i"`, `"na"`, `"adv"` phó từ.
+  - **Từ nhiều nghĩa:** ô nghĩa là mảng `[[nghĩa, [cụm hay dùng], [[câu ví dụ, nghĩa], …]], …]`. Khi đó ô cụm từ để `[]` và hai ô câu ví dụ để `""`. Thẻ từ hiện từng nghĩa ①②③, mỗi nghĩa có cụm từ và câu ví dụ riêng. Trong code, `w.senses` giữ từng nghĩa. Các trường `w.meaning` ("① … ② …"), `w.colls` và `w.exs` là bản gộp, dùng cho trắc nghiệm, flashcard và tab Nhập từ. Mỗi nghĩa phải có ít nhất một câu ví dụ, và cụm từ phải đặt đúng nghĩa của nó.
+  - Nhiều câu ví dụ: đặt `[[câu, nghĩa], …]` vào ô câu ví dụ và `""` vào ô nghĩa. Trong code, mọi từ đều có `w.exs = [[câu, nghĩa], …]`.
+  - **Câu ví dụ:** khi người dùng đưa nội dung sách (họ có sách), dùng **nguyên câu ví dụ của sách** và chỉnh 連 / 合 / 類 (cụm, từ ghép, gần nghĩa) theo sách. Người dùng đã yêu cầu như vậy. Từ chưa đối chiếu thì giữ câu tự soạn. Hiện đã đối chiếu: 001 人生.
+  - Câu ví dụ đánh dấu từ đang học bằng `{…}`, ví dụ `平均[へいきん]{寿命[じゅみょう]}は…`. Thẻ từ tô đậm phần này; chế độ "Câu ví dụ có chỗ trống" của tab Nhập từ che phần này đi. Mỗi câu ví dụ phải có đúng một cặp `{}`.
+  - Furigana: chữ Hán N2 thì luôn ghi cách đọc, chữ quá cơ bản có thể bỏ. Chú ý `RUBY_RE` gom **cả cụm chữ Hán liền nhau**. Nếu viết `親戚付[づ]き合い` thì cả cụm `親戚付` sẽ nhận cách đọc `づ`, nên phải viết `親戚付[しんせきづ]き合[あ]い`. Cách đọc cũng không được đặt sau kana (`受け取り[と]` sẽ hiện sai).
+  - Từ liên quan: `≒` gần nghĩa, `⇔` trái nghĩa, `→` liên quan.
+- **Bài tập (`n2-exercises.js`):** `N2_EXERCISES[unitId]`, mỗi unit khoảng 12–13 câu, theo ba dạng câu hỏi từ vựng của JLPT. Phương án đầu tiên là đáp án đúng.
+  - `["c", câu có （　）, [đúng, sai…], nghĩa]`: điền từ (文脈規定).
+  - `["s", câu có {phần gạch chân}, [gần nghĩa nhất, sai…], nghĩa]`: chọn từ gần nghĩa (言い換え).
+  - `["u", từ, [câu dùng đúng, câu dùng sai…], nghĩa câu đúng]`: chọn cách dùng đúng (用法).
+  - Phương án sai phải sai **rõ ràng** về nghĩa hoặc ngữ pháp, không được là cách nói tự nhiên có thể chấp nhận.
+- **Các tab:**
+  - **Từ vựng:** thẻ từ gồm số thứ tự, từ, kana, loại, nghĩa, Hán Việt, cụm hay dùng, câu ví dụ, từ liên quan. Bấm vào để nghe; từ đơn đọc bằng kana để TTS không đọc sai chữ Hán.
+  - **Bài tập.**
+  - **Nhập từ:** nghĩa → từ, câu ví dụ có chỗ trống → gõ từ ở dạng gốc, chữ Hán → cách đọc, nghe → gõ.
+  - **Trắc nghiệm.**
+  - **Flashcard:** mặt sau có cụm hay dùng và câu ví dụ.
+- **Hiển thị:** furigana, nghĩa, Hán Việt, cụm từ, câu ví dụ, romaji. Mỗi tuỳ chọn là một class trên `<body>` (`noFurigana`, `hideMeaning`, `hideHv`, `hideColl`, `hideEx`, `hideRomaji`), nên bật/tắt không phải render lại. Romaji mặc định tắt.
+- URL: `n2.html?unit=n2-3&tab=drill`. Phạm vi luyện: unit đang chọn, từ unit 1 đến unit đang chọn, hoặc tick nhiều unit.
 
 ## 5. Khoá tiếng Trung (`zh/`)
 
@@ -197,12 +278,14 @@ Một trang, toàn bộ logic nằm trong `ja/app.js`.
 - **Danh sách từ của HSK 1 và HSK 2 là đúng.** Riêng việc xếp từ nào vào bài nào thì được dựng **theo trí nhớ** và theo tên bài, chưa đối chiếu với sách. HSK 2 có thể lệch nhiều hơn. Nếu có sách, ưu tiên sửa vị trí từ theo sách.
 - Âm Hán Việt, nghĩa tiếng Việt, ngữ pháp, mẫu câu, tên và nghĩa của các bộ thủ hiếm đều do người soạn tự viết. Cần rà lại nếu phát hiện sai.
 - Phát âm phụ thuộc giọng đọc TTS của trình duyệt.
+- **Minna no Nihongo I:** danh sách và vị trí từ trong 25 bài được dựng **theo trí nhớ** (978 từ). Đã rà một lượt theo danh sách từ và ngữ pháp của sách bản 2 (đối chiếu bằng trí nhớ, chưa có sách thật): ngữ pháp khớp, chỉ bổ sung một số từ/câu giao tiếp bị thiếu. Từ L10 おく, L12 でも, L15 ごかぞく chưa chắc có trong danh sách của sách. Đã bỏ tên riêng và tên công ty hư cấu của sách. Nghĩa, âm Hán Việt và ngữ pháp do người soạn tự viết. Bài khoá và bài tập do app tự soạn, không chép sách.
+- **Mimikara Oboeru N2:** danh sách 1160 từ và thứ tự lấy theo mục lục tổng hợp trên mạng (§4.3), chưa so với sách in. Đang soạn lại dần theo từng unit (xem §4.3). Từ đã đối chiếu dùng câu ví dụ của sách. Từ chưa đối chiếu thì cụm từ và câu ví dụ là tự soạn. Bài tập, nghĩa và Hán Việt do app tự soạn.
 
 ## 7. Kiểm thử
 
 Chưa có framework test. Cách kiểm tra đang dùng:
 
-- Kiểm tra cú pháp: `node --check zh/*.js ja/app.js`.
+- Kiểm tra cú pháp: `node --check zh/*.js ja/*.js`.
 - Kiểm tra logic thuần: dùng Node `eval` các file dữ liệu và phần đầu của `common.js` để test `checkPinyin`, dữ liệu trùng, số âm tiết…
 - Kiểm tra trên trình duyệt: Chrome headless.
   - Chụp màn hình:
@@ -216,7 +299,8 @@ Chưa có framework test. Cách kiểm tra đang dùng:
 
 ## 8. Ý tưởng / việc còn mở
 
-- Thêm HSK 3+ (chỉ cần thêm dữ liệu, xem §5.2).
+- Thêm HSK 3+ (chỉ cần thêm dữ liệu, xem §5.2). Thêm unit / từ cho N2 (thêm vào `N2_UNITS` và `N2_EXERCISES`, xem §4.3), đối chiếu với sách Mimikara nếu có. Thêm Minna no Nihongo II (bài 26–50): thêm bài `m26`… vào `MNN_LESSONS` cùng bài khoá/bài tập, rồi bổ sung các dạng mới vào `FORMS` (thể ý chí, khả năng, bị động…).
+- Đối chiếu vị trí từ trong 25 bài Minna với sách.
 - Đối chiếu vị trí từ trong bài với sách HSK标准教程.
 - Theo dõi tiến độ học, ví dụ đánh dấu bài đã học xong (hiện chỉ nhớ bài đang học).
 - Dữ liệu số nét / thứ tự nét cho tập viết tiếng Trung.
@@ -224,4 +308,4 @@ Chưa có framework test. Cách kiểm tra đang dùng:
 ## 9. Bản quyền dữ liệu
 
 - `zh/hanzi-parts.js` trích từ `dictionary.txt` của [Make Me a Hanzi](https://github.com/skishore/makemeahanzi), vốn lấy từ Unihan và CJKlib, giấy phép **GNU LGPL v3+**. Header của file và cuối trang `vocab.html` đã ghi nguồn. Giữ nguyên phần ghi nguồn này.
-- Bài khoá, ví dụ, ngữ pháp do app tự soạn. Tên giáo trình HSK Standard Course chỉ dùng để chỉ cấu trúc bài học.
+- Bài khoá, ví dụ, ngữ pháp, bài tập do app tự soạn (cả tiếng Trung lẫn tiếng Nhật). Tên giáo trình HSK Standard Course, Minna no Nihongo và Mimikara Oboeru chỉ dùng để chỉ cấu trúc bài học. Ngoại lệ: theo yêu cầu của người dùng, các từ N2 đã đối chiếu dùng câu ví dụ của sách Mimikara. Vì vậy nếu public repo thì cần cân nhắc phần này.

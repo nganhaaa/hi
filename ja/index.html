@@ -3,219 +3,176 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hiragana Katakana Lab</title>
+  <title>Tiếng Nhật · Kana, Minna, N2</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=M+PLUS+Rounded+1c:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261204b">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="course.css?v=20261207b">
 </head>
 <body>
-  <div class="ambient"></div>
   <header class="hero">
     <nav class="langSwitch" aria-label="Chọn ngôn ngữ">
       <a href="../index.html" class="home" aria-label="Trang chủ">⌂ Trang chủ</a>
       <a href="index.html" class="active" aria-current="page">日本語 · Tiếng Nhật</a>
       <a href="../zh/index.html">中文 · Tiếng Trung</a>
     </nav>
-    <p class="eyebrow">Kana Trainer</p>
-    <h1>Hiragana Katakana Lab</h1>
-    <p>Học mặt chữ bằng bài tập nhập romaji, trắc nghiệm chọn chữ, và flashcard. Lọc theo bảng, hàng, hoặc chọn lẻ.</p>
+    <nav class="courseNav" aria-label="Lộ trình">
+      <a href="index.html" class="active" aria-current="page">Tổng quan</a>
+      <a href="kana.html"><b>1</b> Hiragana &amp; Katakana</a>
+      <a href="lessons.html"><b>2</b> Minna no Nihongo I</a>
+      <a href="n2.html"><b>3</b> Từ vựng N2</a>
+    </nav>
+    <p class="eyebrow">みんなの日本語 初級I · 耳から覚える N2 語彙</p>
+    <h1>Học tiếng Nhật từ con số 0</h1>
+    <p>Đi theo thứ tự: thuộc hai bảng chữ Hiragana và Katakana, học lần lượt 25 bài của Minna no Nihongo I (từ vựng, ngữ pháp, bài khoá, bài tập), rồi lên trung cấp với từ vựng N2 theo Mimikara Oboeru.</p>
   </header>
 
-  <main class="layout">
-    <aside class="panel controls">
-      <h2>Bộ lọc</h2>
+  <main class="course">
+    <section class="steps">
+      <a class="step" href="kana.html">
+        <span class="stepNo">1</span>
+        <span class="stepGlyph jp">あア</span>
+        <h2>Hiragana &amp; Katakana</h2>
+        <p>Bảng chữ cái có phát âm, nhập romaji, trắc nghiệm, flashcard, typing 1 phút và tập viết có chấm điểm.</p>
+        <span class="stepGo">Học bảng chữ →</span>
+      </a>
+      <a class="step" href="lessons.html">
+        <span class="stepNo">2</span>
+        <span class="stepGlyph jp">みんな</span>
+        <h2>Minna no Nihongo I</h2>
+        <p>25 bài, <span id="wordCount">900+</span> từ kèm chữ Hán và âm Hán Việt. Mỗi bài có bài khoá hội thoại, ngữ pháp, mẫu câu và <span id="drillCount">250+</span> câu bài tập. Luyện từ, trắc nghiệm, flashcard và chia động từ.</p>
+        <span class="stepGo">Vào bài học →</span>
+      </a>
+      <a class="step" href="n2.html">
+        <span class="stepNo">3</span>
+        <span class="stepGlyph jp">語彙N2</span>
+        <h2>Từ vựng N2 · Mimikara</h2>
+        <p><span id="n2UnitCount">14</span> unit theo đúng sách, 1160 từ (đang soạn dần, đã có <span id="n2WordCount">100</span> từ). Mỗi từ có nghĩa, Hán Việt, cụm hay dùng và câu ví dụ. <span id="n2DrillCount">140+</span> câu bài tập dạng đề JLPT.</p>
+        <span class="stepGo">Học từ vựng N2 →</span>
+      </a>
+    </section>
 
-      <section>
-        <h3>Hệ chữ</h3>
-        <label><input type="checkbox" id="scriptHiragana" checked> Hiragana</label>
-        <label><input type="checkbox" id="scriptKatakana" checked> Katakana</label>
-      </section>
+    <section class="panel lessonsPanel">
+      <h2>25 bài của Minna no Nihongo I</h2>
+      <p class="hint">Bấm vào bài muốn học. Bài khoá và bài tập do app tự soạn theo chủ đề, ngữ pháp và từ vựng của từng bài.</p>
+      <div id="courseIntro" class="courseIntro"></div>
+      <div id="lessonList" class="lessonList"></div>
+    </section>
 
-      <section>
-        <h3>Kiểu chọn</h3>
-        <label><input type="radio" name="scope" value="table" checked> Theo bảng</label>
-        <label><input type="radio" name="scope" value="row"> Theo hàng</label>
-        <label><input type="radio" name="scope" value="custom"> Chọn lẻ chữ</label>
-      </section>
-
-      <section id="rowPickerWrap" class="hidden">
-        <h3>Hàng</h3>
-        <div id="rowPicker" class="chips"></div>
-      </section>
-
-      <section id="customPickerWrap" class="hidden">
-        <h3>Chọn lẻ chữ</h3>
-        <select id="customPicker" multiple size="8"></select>
-        <p class="hint">Giữ Cmd để chọn nhiều chữ.</p>
-      </section>
-
-      <section>
-        <h3>Tuỳ chọn mở rộng</h3>
-        <label><input type="checkbox" id="toggleDakuten" checked> Có dakuten (が / ぎ ...)</label>
-        <label><input type="checkbox" id="toggleHandakuten" checked> Có handakuten (ぱ / ぴ ...)</label>
-        <label><input type="checkbox" id="toggleSokuon" checked> Có âm ngắt nhỏ (っ / ッ)</label>
-        <label><input type="checkbox" id="toggleSmall" checked> Có chữ nhỏ (ゃゅょ ...)</label>
-        <label><input type="checkbox" id="toggleKOnly"> Chỉ nhóm hàng K</label>
-      </section>
-
-      <section>
-        <h3>Tổng hợp</h3>
-        <p id="poolStats">Đang tải dữ liệu...</p>
-      </section>
-    </aside>
-
-    <section class="panel trainer">
-      <div class="tabs">
-        <button class="tab active" data-tab="input">Nhập romaji</button>
-        <button class="tab" data-tab="choose">Chọn chữ</button>
-        <button class="tab" data-tab="flash">Flashcard</button>
-        <button class="tab" data-tab="chart">Bảng chữ cái</button>
-        <button class="tab" data-tab="typing">Typing 1 phút</button>
-        <button class="tab" data-tab="write">Tập viết</button>
-      </div>
-
-      <div class="tabBody active" id="tab-input">
-        <div class="row">
-          <label>Chế độ câu hỏi
-            <select id="inputModeType">
-              <option value="mixed">Trộn chữ + từ</option>
-              <option value="single">Chỉ chữ lẻ</option>
-              <option value="word">Chỉ từ</option>
-            </select>
-          </label>
-          <button id="inputNextBtn" class="ghost">Câu mới</button>
-        </div>
-
-        <div class="promptWrap">
-          <div id="inputPrompt" class="bigPrompt">...</div>
-          <span id="inputStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="inputStreakCount">0</strong></span>
-        </div>
-
-        <form id="inputForm" class="row">
-          <input id="inputAnswer" placeholder="Nhập romaji" autocomplete="off">
-          <div class="inputActions">
-            <button type="submit">Kiểm tra</button>
-            <button type="button" id="inputRevealBtn" class="ghost">Ra đáp án</button>
-          </div>
-        </form>
-
-        <p id="inputFeedback" class="feedback"></p>
-      </div>
-
-      <div class="tabBody" id="tab-choose">
-        <div class="row">
-          <label>Chế độ câu hỏi
-            <select id="chooseModeType">
-              <option value="mixed">Trộn chữ + từ</option>
-              <option value="single">Chỉ chữ lẻ</option>
-              <option value="word">Chỉ từ</option>
-            </select>
-          </label>
-          <button id="chooseNextBtn" class="ghost">Câu mới</button>
-        </div>
-
-        <p class="promptLine">Romaji: <strong id="choosePrompt">...</strong></p>
-        <div id="chooseOptions" class="optionGrid"></div>
-        <p id="chooseFeedback" class="feedback"></p>
-      </div>
-
-      <div class="tabBody" id="tab-flash">
-        <div class="row">
-          <label>Chế độ thẻ
-            <select id="flashModeType">
-              <option value="mixed">Trộn chữ + từ</option>
-              <option value="single">Chỉ chữ lẻ</option>
-              <option value="word">Chỉ từ</option>
-            </select>
-          </label>
-          <button id="flashNextBtn" class="ghost">Thẻ tiếp theo</button>
-        </div>
-
-        <button id="flashCard" class="flashCard" type="button">
-          <span id="flashFront">...</span>
-          <span id="flashBack" class="hidden">...</span>
-        </button>
-        <p class="hint">Bấm vào thẻ để lật.</p>
-      </div>
-
-      <div class="tabBody" id="tab-chart">
-        <div class="chartBar">
-          <div class="segmented" id="chartScript" role="radiogroup" aria-label="Hệ chữ">
-            <button type="button" data-script="hiragana" class="active">Hiragana</button>
-            <button type="button" data-script="katakana">Katakana</button>
-            <button type="button" data-script="both">Cả hai</button>
-          </div>
-          <label class="chartToggle"><input type="checkbox" id="chartShowRomaji" checked> Hiện romaji</label>
-        </div>
-        <p class="hint" id="chartHint">Bấm vào ô để nghe phát âm.</p>
-        <div id="chartBody"></div>
-      </div>
-
-      <div class="tabBody" id="tab-typing">
-        <div class="typingStats">
-          <div class="stat"><span>Thời gian</span><strong id="typingTime">60</strong></div>
-          <div class="stat"><span>WPM</span><strong id="typingWpm">0</strong></div>
-          <div class="stat"><span>Đúng / Sai</span><strong><span id="typingCorrect">0</span> / <span id="typingWrong">0</span></strong></div>
-          <div class="stat"><span>Kỷ lục</span><strong id="typingBest">–</strong></div>
-        </div>
-
-        <div id="typingStrip" class="typingStrip" aria-live="polite"></div>
-
-        <div class="row">
-          <input id="typingInput" placeholder="Gõ romaji rồi nhấn Space" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-          <button id="typingRestart" type="button" class="ghost">Làm lại</button>
-        </div>
-        <p class="hint">Đồng hồ chạy khi bạn gõ phím đầu tiên. Space / Enter để sang từ tiếp, Esc để làm lại.</p>
-
-        <div id="typingResult" class="typingResult hidden"></div>
-      </div>
-
-      <div class="tabBody" id="tab-write">
-        <div class="writeBar">
-          <div class="writeNav">
-            <button type="button" id="writePrev" class="ghost" aria-label="Chữ trước">◀</button>
-            <select id="writeChar" aria-label="Chọn chữ"></select>
-            <button type="button" id="writeNext" class="ghost" aria-label="Chữ tiếp">▶</button>
-            <button type="button" id="writeRandom" class="ghost">Ngẫu nhiên</button>
-          </div>
-          <div class="segmented" id="writeMode" role="radiogroup" aria-label="Chế độ">
-            <button type="button" data-mode="trace" class="active">Viết đè</button>
-            <button type="button" data-mode="recall">Tự viết</button>
-          </div>
-        </div>
-
-        <div class="writeBar">
-          <div class="segmented" id="writeSize" role="radiogroup" aria-label="Cỡ bút">
-            <button type="button" data-size="6">Mảnh</button>
-            <button type="button" data-size="12" class="active">Vừa</button>
-            <button type="button" data-size="20">Đậm</button>
-          </div>
-          <div class="writeTools">
-            <button type="button" id="writeEraser" class="ghost" aria-pressed="false">Tẩy</button>
-            <button type="button" id="writeUndo" class="ghost">Hoàn tác</button>
-            <button type="button" id="writeClear" class="ghost">Xoá hết</button>
-          </div>
-        </div>
-
-        <div class="writeStage">
-          <div class="writeBoard" id="writeBoard">
-            <span class="writeGuide" id="writeGuide" aria-hidden="true"></span>
-            <canvas id="writeCanvas" aria-label="Bảng viết"></canvas>
-          </div>
-          <div class="writeInfo">
-            <span class="writeRomaji" id="writeRomaji"></span>
-            <button type="button" id="writePeek" class="ghost hidden">Giữ để xem mẫu</button>
-            <button type="button" id="writeGrade">Chấm điểm</button>
-          </div>
-          <p id="writeResult" class="writeResult" aria-live="polite"></p>
-          <p id="writeTally" class="writeTally"></p>
-        </div>
-        <p class="hint" id="writeHint">Tô theo chữ mờ. Dùng chuột, ngón tay hoặc bút cảm ứng. Cmd/Ctrl+Z để hoàn tác.</p>
-      </div>
+    <section class="panel lessonsPanel">
+      <h2>Từ vựng N2 · Mimikara Oboeru</h2>
+      <p class="hint">Từ được chia theo từ loại như sách (danh từ, động từ, tính từ, phó từ, từ Katakana). Thứ tự từ 001–1160 theo sách; unit chưa soạn hiện "đang soạn". Nghĩa, cụm từ, câu ví dụ và bài tập do app tự soạn.</p>
+      <div id="n2Intro" class="courseIntro"></div>
+      <div id="n2List" class="lessonList"></div>
     </section>
   </main>
 
-  <script src="app.js?v=20261204b"></script>
+  <script src="mnn-data.js?v=20261207a"></script>
+  <script src="mnn-exercises.js?v=20261206a"></script>
+  <script src="n2-data.js?v=20261207d"></script>
+  <script src="n2-u01.js?v=20261207b"></script>
+  <script src="n2-exercises.js?v=20261207a"></script>
+  <script>
+    const words = MNN_LESSONS.reduce((n, l) => n + l.words.length, 0);
+    const drills = Object.values(MNN_EXERCISES).reduce((n, list) => n + list.length, 0);
+    document.getElementById("wordCount").textContent = words;
+    document.getElementById("drillCount").textContent = drills;
+
+    let saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem("mnnLast")) || {};
+    } catch {
+      saved = {};
+    }
+    const last = MNN_LESSONS.find((l) => l.id === saved.lesson);
+
+    const intro = document.getElementById("courseIntro");
+    const text = document.createElement("p");
+    text.textContent = `Minna no Nihongo I (みんなの日本語 初級I) · ${MNN_LESSONS.length} bài · ${words} từ · ${drills} câu bài tập`;
+    const go = document.createElement("a");
+    go.className = "goBtn";
+    go.href = `lessons.html?lesson=${(last || MNN_LESSONS[0]).id}`;
+    go.textContent = last ? `Học tiếp: Bài ${last.no} →` : "Bắt đầu từ Bài 1 →";
+    intro.append(text, go);
+
+    document.getElementById("lessonList").replaceChildren(
+      ...MNN_LESSONS.map((lesson) => {
+        const a = document.createElement("a");
+        a.className = "lessonItem";
+        if (lesson === last) a.classList.add("last");
+        a.href = `lessons.html?lesson=${lesson.id}`;
+        const no = document.createElement("span");
+        no.className = "lessonNo";
+        no.textContent = lesson.no;
+        const t = document.createElement("span");
+        t.className = "lessonText";
+        const ja = document.createElement("strong");
+        ja.className = "jp";
+        ja.textContent = lesson.title;
+        const vi = document.createElement("small");
+        vi.textContent = lesson.titleVi;
+        t.append(ja, vi);
+        const preview = document.createElement("span");
+        preview.className = "lessonPreview jp";
+        preview.textContent = lesson.words.slice(0, 3).map((w) => w[1] || w[0]).join("・");
+        const c = document.createElement("span");
+        c.className = "lessonCount";
+        c.textContent = lesson === last ? "đang học" : `${lesson.words.length} từ`;
+        a.append(no, t, preview, c);
+        return a;
+      })
+    );
+
+    // Mimikara Oboeru N2 units
+    const n2Ready = N2_UNITS.filter((u) => (N2_WORDS[u.id] || []).length);
+    const n2Words = n2Ready.reduce((n, u) => n + N2_WORDS[u.id].length, 0);
+    const n2Drills = Object.values(N2_EXERCISES).reduce((n, list) => n + list.length, 0);
+    document.getElementById("n2UnitCount").textContent = N2_UNITS.length;
+    document.getElementById("n2WordCount").textContent = n2Words;
+    document.getElementById("n2DrillCount").textContent = n2Drills;
+    let n2Saved = {};
+    try {
+      n2Saved = JSON.parse(localStorage.getItem("n2Last")) || {};
+    } catch {
+      n2Saved = {};
+    }
+    const n2Last = n2Ready.find((u) => u.id === n2Saved.unit);
+    const n2Text = document.createElement("p");
+    n2Text.textContent = `Mimikara Oboeru N2 · ${N2_UNITS.length} unit, 1160 từ · đã soạn ${n2Ready.length} unit (${n2Words} từ) · ${n2Drills} câu bài tập`;
+    const n2Go = document.createElement("a");
+    n2Go.className = "goBtn";
+    n2Go.href = `n2.html?unit=${(n2Last || N2_UNITS[0]).id}`;
+    n2Go.textContent = n2Last ? `Học tiếp: Unit ${n2Last.no} →` : "Bắt đầu từ Unit 1 →";
+    document.getElementById("n2Intro").append(n2Text, n2Go);
+    document.getElementById("n2List").replaceChildren(
+      ...N2_UNITS.map((unit) => {
+        const words = N2_WORDS[unit.id] || [];
+        const a = document.createElement(words.length ? "a" : "div");
+        a.className = "lessonItem";
+        if (!words.length) a.classList.add("pending");
+        if (unit === n2Last) a.classList.add("last");
+        if (words.length) a.href = `n2.html?unit=${unit.id}`;
+        const no = document.createElement("span");
+        no.className = "lessonNo";
+        no.textContent = unit.no;
+        const t = document.createElement("span");
+        t.className = "lessonText";
+        const ja = document.createElement("strong");
+        ja.className = "jp";
+        ja.textContent = unit.title;
+        const vi = document.createElement("small");
+        vi.textContent = unit.titleVi;
+        t.append(ja, vi);
+        const preview = document.createElement("span");
+        preview.className = "lessonPreview jp";
+        preview.textContent = `${String(unit.from).padStart(3, "0")}–${String(unit.to).padStart(3, "0")}` + (words.length ? ` · ${words.slice(0, 3).map((w) => w[1] || w[0]).join("・")}` : "");
+        const c = document.createElement("span");
+        c.className = "lessonCount";
+        c.textContent = unit === n2Last ? "đang học" : words.length ? `${words.length} từ` : "đang soạn";
+        a.append(no, t, preview, c);
+        return a;
+      })
+    );
+  </script>
 </body>
 </html>

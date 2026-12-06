@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261204c">
+  <link rel="stylesheet" href="styles.css?v=20261206a">
 </head>
 <body>
   <header class="hero">
@@ -27,9 +27,13 @@
     <p>Chọn giáo trình và bài đang học: xem ngữ pháp, mẫu câu, từ vựng rồi luyện nhập pinyin, trắc nghiệm, flashcard, nghe thanh điệu, typing và tập viết.</p>
   </header>
 
-  <main class="layout">
+  <main class="layout" id="layout">
     <aside class="panel controls">
-      <h2>Tuỳ chọn</h2>
+      <div class="controlsHead">
+        <h2 id="controlsTitle">Tuỳ chọn</h2>
+        <button type="button" id="controlsToggle" class="ghost controlsToggle" aria-expanded="true" aria-controls="controlsBody">Thu gọn</button>
+      </div>
+      <div id="controlsBody">
 
       <section>
         <h3>Phạm vi luyện tập</h3>
@@ -70,6 +74,7 @@
         <h3>Tổng hợp</h3>
         <p id="poolStats">Đang tải dữ liệu...</p>
       </section>
+      </div>
     </aside>
 
     <section class="panel trainer">
@@ -272,6 +277,6 @@
   <script src="radicals-data.js?v=20261204c"></script>
   <script src="hanzi-parts.js?v=20261204c"></script>
   <script src="common.js?v=20261204c"></script>
-  <script src="vocab.js?v=20261204d"></script>
+  <script src="vocab.js?v=20261206a"></script>
 </body>
 </html>

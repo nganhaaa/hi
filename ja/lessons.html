@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minna no Nihongo I</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="course.css?v=20261207b">
+</head>
+<body>
+  <header class="hero">
+    <nav class="langSwitch" aria-label="Chọn ngôn ngữ">
+      <a href="../index.html" class="home" aria-label="Trang chủ">⌂ Trang chủ</a>
+      <a href="index.html" class="active" aria-current="page">日本語 · Tiếng Nhật</a>
+      <a href="../zh/index.html">中文 · Tiếng Trung</a>
+    </nav>
+    <nav class="courseNav" aria-label="Lộ trình">
+      <a href="index.html">Tổng quan</a>
+      <a href="kana.html"><b>1</b> Hiragana &amp; Katakana</a>
+      <a href="lessons.html" class="active" aria-current="page"><b>2</b> Minna no Nihongo I</a>
+      <a href="n2.html"><b>3</b> Từ vựng N2</a>
+    </nav>
+    <p class="eyebrow">みんなの日本語 初級I · Phần 2</p>
+    <h1>Bài học Minna no Nihongo I</h1>
+    <p>Chọn bài đang học: đọc bài khoá, ngữ pháp, mẫu câu và từ vựng, làm bài tập theo dạng trong sách, rồi luyện từ và chia động từ.</p>
+  </header>
+
+  <main class="layout" id="layout">
+    <aside class="panel controls">
+      <div class="controlsHead">
+        <h2 id="controlsTitle">Tuỳ chọn</h2>
+        <button type="button" id="controlsToggle" class="ghost controlsToggle" aria-expanded="true" aria-controls="controlsBody">Thu gọn</button>
+      </div>
+      <div id="controlsBody">
+
+      <section>
+        <h3>Phạm vi luyện từ</h3>
+        <label><input type="radio" name="scope" value="lesson" checked> Bài đang chọn ở trên</label>
+        <label><input type="radio" name="scope" value="upto"> Từ bài 1 đến bài đang chọn</label>
+        <label><input type="radio" name="scope" value="multi"> Ôn nhiều bài cùng lúc</label>
+      </section>
+
+      <section id="lessonPickerWrap" class="hidden">
+        <h3>Chọn các bài cần ôn</h3>
+        <div id="lessonPicker" class="lessonGrid"></div>
+        <div class="lessonQuick">
+          <button type="button" id="lessonAll" class="ghost">Chọn hết</button>
+          <button type="button" id="lessonNone" class="ghost">Bỏ chọn</button>
+        </div>
+      </section>
+
+      <section>
+        <h3>Loại từ</h3>
+        <label><input type="checkbox" id="typeNoun" checked> Danh từ, phó từ, mẫu câu</label>
+        <label><input type="checkbox" id="typeVerb" checked> Động từ</label>
+        <label><input type="checkbox" id="typeAdj" checked> Tính từ</label>
+      </section>
+
+      <section>
+        <h3>Hiển thị</h3>
+        <label><input type="checkbox" id="toggleFurigana" checked> Furigana trên chữ Hán</label>
+        <label><input type="checkbox" id="toggleRomaji" checked> Romaji (từ và câu)</label>
+        <label><input type="checkbox" id="toggleHv" checked> Âm Hán Việt</label>
+        <p class="hint">Ô trả lời nhận romaji (<code>taberu</code>), kana hoặc chữ Hán. Âm dài gõ lặp nguyên âm: <code>koohii</code>.</p>
+      </section>
+
+      <section>
+        <h3>Tổng hợp</h3>
+        <p id="poolStats">Đang tải dữ liệu...</p>
+      </section>
+      </div>
+    </aside>
+
+    <section class="panel trainer">
+      <div class="studyBar">
+        <div class="studyStep">
+          <span class="stepLabel">① Chọn bài</span>
+          <div class="lessonNav">
+            <button type="button" id="lessonPrev" class="ghost" aria-label="Bài trước">◀</button>
+            <select id="lessonSelect" aria-label="Chọn bài"></select>
+            <button type="button" id="lessonNext" class="ghost" aria-label="Bài sau">▶</button>
+          </div>
+        </div>
+        <p id="lessonNow" class="lessonNow"></p>
+      </div>
+      <p class="stepLabel tabsLabel">② Học và luyện tập</p>
+      <div class="tabs">
+        <button class="tab active" data-tab="list">Bài học</button>
+        <button class="tab" data-tab="drill">Bài tập</button>
+        <button class="tab" data-tab="input">Nhập từ</button>
+        <button class="tab" data-tab="choose">Trắc nghiệm</button>
+        <button class="tab" data-tab="flash">Flashcard</button>
+        <button class="tab" data-tab="conj">Chia động từ</button>
+      </div>
+
+      <div class="tabBody active" id="tab-list">
+        <div class="lessonViewBar">
+          <span class="hint">Bài khoá → ngữ pháp & mẫu câu → từ vựng. Bấm vào câu hoặc từ để nghe.</span>
+          <label class="inlineCheck"><input type="checkbox" id="lvRomaji" checked> Romaji</label>
+          <label class="inlineCheck"><input type="checkbox" id="lvMeaning" checked> Nghĩa tiếng Việt</label>
+        </div>
+        <div id="listBody"></div>
+      </div>
+
+      <div class="tabBody" id="tab-drill">
+        <div class="lessonViewBar">
+          <span class="hint">Bài tập theo dạng trong sách: chọn từ điền vào chỗ trống, sắp xếp thành câu, nghe rồi chọn câu trả lời. Chỉ tính điểm khi đúng ngay lần đầu.</span>
+        </div>
+        <div id="drillBody"></div>
+      </div>
+
+      <div class="tabBody" id="tab-input">
+        <div class="row">
+          <label>Chế độ câu hỏi
+            <select id="inputMode">
+              <option value="meaning">Nghĩa tiếng Việt → gõ từ tiếng Nhật</option>
+              <option value="kanji">Chữ Hán → gõ cách đọc</option>
+              <option value="kana">Kana → gõ romaji</option>
+              <option value="listen">Nghe → gõ lại</option>
+            </select>
+          </label>
+          <button id="inputNextBtn" class="ghost">Câu mới</button>
+        </div>
+
+        <div class="promptWrap">
+          <button type="button" id="inputPrompt" class="bigPrompt jpPrompt" title="Bấm để nghe">...</button>
+          <span id="inputStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="inputStreakCount">0</strong></span>
+        </div>
+        <p id="inputHint" class="meaningHint"></p>
+
+        <form id="inputForm" class="row">
+          <input id="inputAnswer" placeholder="Gõ romaji hoặc kana, VD: gakusei" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <div class="inputActions">
+            <button type="submit">Kiểm tra</button>
+            <button type="button" id="inputRevealBtn" class="ghost">Ra đáp án</button>
+          </div>
+        </form>
+        <p id="inputFeedback" class="feedback"></p>
+      </div>
+
+      <div class="tabBody" id="tab-choose">
+        <div class="row">
+          <label>Kiểu câu hỏi
+            <select id="chooseMode">
+              <option value="ja2meaning">Tiếng Nhật → nghĩa</option>
+              <option value="meaning2ja">Nghĩa → tiếng Nhật</option>
+              <option value="kanji2kana">Chữ Hán → cách đọc</option>
+              <option value="audio2ja">Nghe → tiếng Nhật</option>
+            </select>
+          </label>
+          <button id="chooseNextBtn" class="ghost">Câu mới</button>
+        </div>
+
+        <div class="choosePromptWrap promptWrap">
+          <span id="choosePrompt" class="choosePrompt">...</span>
+          <span id="chooseStreak" class="streak" title="Số câu đúng liên tiếp (đúng ngay lần đầu)">🔥 <strong id="chooseStreakCount">0</strong></span>
+          <button type="button" id="chooseSpeak" class="ghost speakBtn hidden" aria-label="Nghe lại">🔊 Nghe</button>
+        </div>
+        <div id="chooseOptions" class="optionGrid"></div>
+        <p id="chooseFeedback" class="feedback"></p>
+      </div>
+
+      <div class="tabBody" id="tab-flash">
+        <div class="row">
+          <label>Mặt trước
+            <select id="flashFront">
+              <option value="ja">Tiếng Nhật</option>
+              <option value="meaning">Nghĩa tiếng Việt</option>
+            </select>
+          </label>
+          <button id="flashNextBtn" class="ghost">Thẻ tiếp theo</button>
+        </div>
+
+        <button id="flashCard" class="flashCard" type="button">
+          <span id="flashFrontFace">...</span>
+          <span id="flashBackFace" class="flashBack hidden"></span>
+        </button>
+        <div class="flashActions">
+          <button type="button" id="flashSpeak" class="ghost">🔊 Nghe phát âm</button>
+        </div>
+        <p class="hint">Bấm vào thẻ để lật.</p>
+      </div>
+
+      <div class="tabBody" id="tab-conj">
+        <p class="hint" id="conjScope"></p>
+        <div id="conjForms" class="chips conjForms"></div>
+
+        <div class="promptWrap conjStage">
+          <button type="button" id="conjPrompt" class="conjPrompt" title="Bấm để nghe">...</button>
+          <span id="conjStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="conjStreakCount">0</strong></span>
+        </div>
+        <div class="conjAskRow">
+          <p id="conjAsk" class="conjAsk"></p>
+          <button type="button" id="conjNextBtn" class="ghost">Câu mới</button>
+        </div>
+
+        <form id="conjForm" class="row">
+          <input id="conjAnswer" placeholder="Gõ romaji hoặc kana, VD: tabete" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <div class="inputActions">
+            <button type="submit">Kiểm tra</button>
+            <button type="button" id="conjRevealBtn" class="ghost">Ra đáp án</button>
+          </div>
+        </form>
+        <p id="conjFeedback" class="feedback"></p>
+        <details class="lessonPart conjTable">
+          <summary>Bảng tóm tắt cách chia</summary>
+          <div class="ruleBox">
+            <ul>
+              <li><b>Nhóm I</b> (gốc ます kết thúc bằng âm hàng い): ない → đổi sang hàng あ (い → わ); từ điển → hàng う; て/た: い・ち・り → って/った, み・び・に → んで/んだ, き → いて/いた, ぎ → いで/いだ, し → して/した. Ngoại lệ: いきます → いって.</li>
+              <li><b>Nhóm II</b> (たべます, みます, おきます…): bỏ ます rồi thêm ない / る / て / た.</li>
+              <li><b>Nhóm III</b>: します → しない / する / して / した; きます → こない / くる / きて / きた.</li>
+              <li><b>Tính từ い</b>: bỏ い → くないです, かったです, くなかったです, くて, くなります. いい → よ….</li>
+              <li><b>Tính từ な</b>: じゃありません, でした, じゃありませんでした, で, になります.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <script src="mnn-data.js?v=20261207a"></script>
+  <script src="mnn-texts.js?v=20261206a"></script>
+  <script src="mnn-exercises.js?v=20261206a"></script>
+  <script src="common.js?v=20261206c"></script>
+  <script src="lessons.js?v=20261206d"></script>
+</body>
+</html>

@@ -2440,3 +2440,62 @@ summary.wordRow::-webkit-details-marker {
     max-width: 100%;
   }
 }
+
+/* Collapsible options panel */
+.controlsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.controlsHead h2 {
+  margin: 0;
+}
+
+.controlsToggle {
+  min-height: 34px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.88rem;
+}
+
+.layout.sideCollapsed {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.sideCollapsed #controlsBody {
+  display: none;
+}
+
+.sideCollapsed .controls {
+  align-self: start;
+  padding: 0.7rem 0.5rem;
+}
+
+.sideCollapsed .controlsHead {
+  flex-direction: column-reverse;
+}
+
+.sideCollapsed .controlsHead h2 {
+  writing-mode: vertical-rl;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .layout.sideCollapsed {
+    grid-template-columns: 1fr;
+  }
+
+  .sideCollapsed .controls {
+    padding: 0.7rem 1rem;
+  }
+
+  .sideCollapsed .controlsHead {
+    flex-direction: row;
+  }
+
+  .sideCollapsed .controlsHead h2 {
+    writing-mode: horizontal-tb;
+  }
+}

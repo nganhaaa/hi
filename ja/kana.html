@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hiragana Katakana Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=M+PLUS+Rounded+1c:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261206a">
+</head>
+<body>
+  <div class="ambient"></div>
+  <header class="hero">
+    <nav class="langSwitch" aria-label="Chọn ngôn ngữ">
+      <a href="../index.html" class="home" aria-label="Trang chủ">⌂ Trang chủ</a>
+      <a href="index.html" class="active" aria-current="page">日本語 · Tiếng Nhật</a>
+      <a href="../zh/index.html">中文 · Tiếng Trung</a>
+    </nav>
+    <nav class="courseNav" aria-label="Lộ trình">
+      <a href="index.html">Tổng quan</a>
+      <a href="kana.html" class="active" aria-current="page"><b>1</b> Hiragana &amp; Katakana</a>
+      <a href="lessons.html"><b>2</b> Minna no Nihongo I</a>
+      <a href="n2.html"><b>3</b> Từ vựng N2</a>
+    </nav>
+    <p class="eyebrow">Kana Trainer · Phần 1</p>
+    <h1>Hiragana Katakana Lab</h1>
+    <p>Học mặt chữ bằng bài tập nhập romaji, trắc nghiệm chọn chữ, và flashcard. Lọc theo bảng, hàng, hoặc chọn lẻ.</p>
+  </header>
+
+  <main class="layout">
+    <aside class="panel controls">
+      <h2>Bộ lọc</h2>
+
+      <section>
+        <h3>Hệ chữ</h3>
+        <label><input type="checkbox" id="scriptHiragana" checked> Hiragana</label>
+        <label><input type="checkbox" id="scriptKatakana" checked> Katakana</label>
+      </section>
+
+      <section>
+        <h3>Kiểu chọn</h3>
+        <label><input type="radio" name="scope" value="table" checked> Theo bảng</label>
+        <label><input type="radio" name="scope" value="row"> Theo hàng</label>
+        <label><input type="radio" name="scope" value="custom"> Chọn lẻ chữ</label>
+      </section>
+
+      <section id="rowPickerWrap" class="hidden">
+        <h3>Hàng</h3>
+        <div id="rowPicker" class="chips"></div>
+      </section>
+
+      <section id="customPickerWrap" class="hidden">
+        <h3>Chọn lẻ chữ</h3>
+        <select id="customPicker" multiple size="8"></select>
+        <p class="hint">Giữ Cmd để chọn nhiều chữ.</p>
+      </section>
+
+      <section>
+        <h3>Tuỳ chọn mở rộng</h3>
+        <label><input type="checkbox" id="toggleDakuten" checked> Có dakuten (が / ぎ ...)</label>
+        <label><input type="checkbox" id="toggleHandakuten" checked> Có handakuten (ぱ / ぴ ...)</label>
+        <label><input type="checkbox" id="toggleSokuon" checked> Có âm ngắt nhỏ (っ / ッ)</label>
+        <label><input type="checkbox" id="toggleSmall" checked> Có chữ nhỏ (ゃゅょ ...)</label>
+        <label><input type="checkbox" id="toggleKOnly"> Chỉ nhóm hàng K</label>
+      </section>
+
+      <section>
+        <h3>Tổng hợp</h3>
+        <p id="poolStats">Đang tải dữ liệu...</p>
+      </section>
+    </aside>
+
+    <section class="panel trainer">
+      <div class="tabs">
+        <button class="tab active" data-tab="input">Nhập romaji</button>
+        <button class="tab" data-tab="choose">Chọn chữ</button>
+        <button class="tab" data-tab="flash">Flashcard</button>
+        <button class="tab" data-tab="chart">Bảng chữ cái</button>
+        <button class="tab" data-tab="typing">Typing 1 phút</button>
+        <button class="tab" data-tab="write">Tập viết</button>
+      </div>
+
+      <div class="tabBody active" id="tab-input">
+        <div class="row">
+          <label>Chế độ câu hỏi
+            <select id="inputModeType">
+              <option value="mixed">Trộn chữ + từ</option>
+              <option value="single">Chỉ chữ lẻ</option>
+              <option value="word">Chỉ từ</option>
+            </select>
+          </label>
+          <button id="inputNextBtn" class="ghost">Câu mới</button>
+        </div>
+
+        <div class="promptWrap">
+          <div id="inputPrompt" class="bigPrompt">...</div>
+          <span id="inputStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="inputStreakCount">0</strong></span>
+        </div>
+
+        <form id="inputForm" class="row">
+          <input id="inputAnswer" placeholder="Nhập romaji" autocomplete="off">
+          <div class="inputActions">
+            <button type="submit">Kiểm tra</button>
+            <button type="button" id="inputRevealBtn" class="ghost">Ra đáp án</button>
+          </div>
+        </form>
+
+        <p id="inputFeedback" class="feedback"></p>
+      </div>
+
+      <div class="tabBody" id="tab-choose">
+        <div class="row">
+          <label>Chế độ câu hỏi
+            <select id="chooseModeType">
+              <option value="mixed">Trộn chữ + từ</option>
+              <option value="single">Chỉ chữ lẻ</option>
+              <option value="word">Chỉ từ</option>
+            </select>
+          </label>
+          <button id="chooseNextBtn" class="ghost">Câu mới</button>
+        </div>
+
+        <p class="promptLine">Romaji: <strong id="choosePrompt">...</strong></p>
+        <div id="chooseOptions" class="optionGrid"></div>
+        <p id="chooseFeedback" class="feedback"></p>
+      </div>
+
+      <div class="tabBody" id="tab-flash">
+        <div class="row">
+          <label>Chế độ thẻ
+            <select id="flashModeType">
+              <option value="mixed">Trộn chữ + từ</option>
+              <option value="single">Chỉ chữ lẻ</option>
+              <option value="word">Chỉ từ</option>
+            </select>
+          </label>
+          <button id="flashNextBtn" class="ghost">Thẻ tiếp theo</button>
+        </div>
+
+        <button id="flashCard" class="flashCard" type="button">
+          <span id="flashFront">...</span>
+          <span id="flashBack" class="hidden">...</span>
+        </button>
+        <p class="hint">Bấm vào thẻ để lật.</p>
+      </div>
+
+      <div class="tabBody" id="tab-chart">
+        <div class="chartBar">
+          <div class="segmented" id="chartScript" role="radiogroup" aria-label="Hệ chữ">
+            <button type="button" data-script="hiragana" class="active">Hiragana</button>
+            <button type="button" data-script="katakana">Katakana</button>
+            <button type="button" data-script="both">Cả hai</button>
+          </div>
+          <label class="chartToggle"><input type="checkbox" id="chartShowRomaji" checked> Hiện romaji</label>
+        </div>
+        <p class="hint" id="chartHint">Bấm vào ô để nghe phát âm.</p>
+        <div id="chartBody"></div>
+      </div>
+
+      <div class="tabBody" id="tab-typing">
+        <div class="typingStats">
+          <div class="stat"><span>Thời gian</span><strong id="typingTime">60</strong></div>
+          <div class="stat"><span>WPM</span><strong id="typingWpm">0</strong></div>
+          <div class="stat"><span>Đúng / Sai</span><strong><span id="typingCorrect">0</span> / <span id="typingWrong">0</span></strong></div>
+          <div class="stat"><span>Kỷ lục</span><strong id="typingBest">–</strong></div>
+        </div>
+
+        <div id="typingStrip" class="typingStrip" aria-live="polite"></div>
+
+        <div class="row">
+          <input id="typingInput" placeholder="Gõ romaji rồi nhấn Space" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <button id="typingRestart" type="button" class="ghost">Làm lại</button>
+        </div>
+        <p class="hint">Đồng hồ chạy khi bạn gõ phím đầu tiên. Space / Enter để sang từ tiếp, Esc để làm lại.</p>
+
+        <div id="typingResult" class="typingResult hidden"></div>
+      </div>
+
+      <div class="tabBody" id="tab-write">
+        <div class="writeBar">
+          <div class="writeNav">
+            <button type="button" id="writePrev" class="ghost" aria-label="Chữ trước">◀</button>
+            <select id="writeChar" aria-label="Chọn chữ"></select>
+            <button type="button" id="writeNext" class="ghost" aria-label="Chữ tiếp">▶</button>
+            <button type="button" id="writeRandom" class="ghost">Ngẫu nhiên</button>
+          </div>
+          <div class="segmented" id="writeMode" role="radiogroup" aria-label="Chế độ">
+            <button type="button" data-mode="trace" class="active">Viết đè</button>
+            <button type="button" data-mode="recall">Tự viết</button>
+          </div>
+        </div>
+
+        <div class="writeBar">
+          <div class="segmented" id="writeSize" role="radiogroup" aria-label="Cỡ bút">
+            <button type="button" data-size="6">Mảnh</button>
+            <button type="button" data-size="12" class="active">Vừa</button>
+            <button type="button" data-size="20">Đậm</button>
+          </div>
+          <div class="writeTools">
+            <button type="button" id="writeEraser" class="ghost" aria-pressed="false">Tẩy</button>
+            <button type="button" id="writeUndo" class="ghost">Hoàn tác</button>
+            <button type="button" id="writeClear" class="ghost">Xoá hết</button>
+          </div>
+        </div>
+
+        <div class="writeStage">
+          <div class="writeBoard" id="writeBoard">
+            <span class="writeGuide" id="writeGuide" aria-hidden="true"></span>
+            <canvas id="writeCanvas" aria-label="Bảng viết"></canvas>
+          </div>
+          <div class="writeInfo">
+            <span class="writeRomaji" id="writeRomaji"></span>
+            <button type="button" id="writePeek" class="ghost hidden">Giữ để xem mẫu</button>
+            <button type="button" id="writeGrade">Chấm điểm</button>
+          </div>
+          <p id="writeResult" class="writeResult" aria-live="polite"></p>
+          <p id="writeTally" class="writeTally"></p>
+        </div>
+        <p class="hint" id="writeHint">Tô theo chữ mờ. Dùng chuột, ngón tay hoặc bút cảm ứng. Cmd/Ctrl+Z để hoàn tác.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js?v=20261204b"></script>
+</body>
+</html>
