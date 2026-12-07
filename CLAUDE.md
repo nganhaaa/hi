@@ -81,9 +81,9 @@ Trang chủ, `ja/` và `zh/` dùng CSS riêng (`ja/kana.html` dùng `ja/styles.c
 
 Một trang, toàn bộ logic nằm trong `ja/app.js`. (Trước đây là `ja/index.html`; giờ `index.html` là trang tổng quan.) `app.js` **không** dùng `ja/common.js`. Hai file có bảng romaji/`tokenizeKana` riêng, cố ý để không đụng vào app kana đã ổn định.
 
-- **Bộ lọc** (sidebar): Hiragana/Katakana; phạm vi theo bảng, theo hàng hoặc chọn lẻ; các tuỳ chọn dakuten, handakuten, っ, chữ nhỏ (ゃゅょ), "chỉ hàng K".
+- **Bộ lọc** (sidebar): Hiragana/Katakana; phạm vi theo bảng, theo hàng hoặc chọn lẻ; các tuỳ chọn dakuten, handakuten, っ, chữ nhỏ (ゃゅょ).
 - **Câu hỏi về từ** chỉ dùng từ mà *mọi* chữ đều nằm trong pool đã lọc (`buildWordPool`, cho phép ー).
-- **Danh sách từ:** `WORD_LIST` gồm khoảng 190 từ, mỗi dòng `kana|nghĩa`. Nhiều từ có っ, trường âm và ゃゅょ, cùng từ katakana có ー và các tổ hợp ティ/ファ/チェ. `wordInfo` tự suy ra hệ chữ và các cờ (`hasDakuten`, `hasSmall`, `hasSokuon`…). `hasK` nghĩa là mọi âm đều thuộc hàng K. Romaji được tạo tự động bằng `tokenizeKana`, hàm này nhận cả katakana, ー (lặp nguyên âm hoặc `-`) và `EXT_COMBOS`. Tab Nhập romaji chấp nhận mọi cách gõ hợp lệ, kể cả có dấu ngang (`kōhī`). Từ hiragana cũng được thêm vào danh sách Typing.
+- **Danh sách từ:** `WORD_LIST` gồm khoảng 180 từ, mỗi dòng `kana|nghĩa`. Nhiều từ có っ, trường âm và ゃゅょ, cùng từ katakana có ー và các tổ hợp ティ/ファ/チェ. `wordInfo` tự suy ra hệ chữ và các cờ (`hasDakuten`, `hasSmall`, `hasSokuon`…). Romaji được tạo tự động bằng `tokenizeKana`, hàm này nhận cả katakana, ー (lặp nguyên âm hoặc `-`) và `EXT_COMBOS`. Tab Nhập romaji chấp nhận mọi cách gõ hợp lệ, kể cả có dấu ngang (`kōhī`). Từ hiragana cũng được thêm vào danh sách Typing.
 - **Tab:**
   - **Nhập romaji:** có streak, không lặp lại chữ vừa hỏi. Đã bấm "Ra đáp án" thì câu đó không được cộng streak.
   - **Chọn chữ:** đáp án nhiễu không được trùng romaji hay trùng kana.

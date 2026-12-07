@@ -139,12 +139,6 @@ const WORD_LIST = `
 でんわ|điện thoại
 ごはん|cơm
 ぱん|bánh mì
-きく|nghe
-ここ|chỗ này
-かき|quả hồng
-かぎ|chìa khoá
-けが|vết thương
-ごご|buổi chiều
 がっこう|trường học
 きって|con tem
 きっぷ|vé (tàu, xe)
@@ -320,9 +314,7 @@ function wordInfo(kana, meaning) {
     hasDakuten: has(/[がぎぐげござじずぜぞだぢづでどばびぶべぼガギグゲゴザジズゼゾダヂヅデドバビブベボ]/),
     hasHandakuten: has(/[ぱぴぷぺぽパピプペポ]/),
     hasSmall: has(/[ゃゅょぁぃぅぇぉャュョァィゥェォ]/),
-    hasSokuon: has(/[っッ]/),
-    // "Chỉ nhóm hàng K": every syllable is from the K row (か/が…), plus っ ー ゃゅょ.
-    hasK: /^[かきくけこがぎぐげごカキクケコガギグゲゴっッーゃゅょャュョ]+$/.test(kana)
+    hasSokuon: has(/[っッ]/)
   };
 }
 
@@ -337,7 +329,6 @@ const state = {
   includeHandakuten: true,
   includeSokuon: true,
   includeSmall: true,
-  kOnly: false,
   pools: {
     single: [],
     words: []
@@ -361,7 +352,6 @@ const refs = {
   toggleHandakuten: document.getElementById("toggleHandakuten"),
   toggleSokuon: document.getElementById("toggleSokuon"),
   toggleSmall: document.getElementById("toggleSmall"),
-  toggleKOnly: document.getElementById("toggleKOnly"),
   poolStats: document.getElementById("poolStats"),
   tabs: [...document.querySelectorAll(".tab")],
   tabBodies: [...document.querySelectorAll(".tabBody")],
@@ -819,7 +809,6 @@ function buildCustomPickerOptions() {
     if (!state.includeHandakuten && isHandakuten) return false;
     if (!state.includeSmall && isSmall) return false;
     if (!state.includeSokuon && isSokuon) return false;
-    if (state.kOnly && entry.row !== "k") return false;
     return true;
   });
 
@@ -847,7 +836,6 @@ function matchesAdvanced(entry) {
   if (!state.includeHandakuten && isHandakuten) return false;
   if (!state.includeSmall && isSmall) return false;
   if (!state.includeSokuon && isSokuon) return false;
-  if (state.kOnly && entry.row !== "k") return false;
 
   return true;
 }
@@ -881,7 +869,6 @@ function buildWordPool() {
     if (!state.includeHandakuten && word.hasHandakuten) return false;
     if (!state.includeSmall && word.hasSmall) return false;
     if (!state.includeSokuon && word.hasSokuon) return false;
-    if (state.kOnly && !word.hasK) return false;
     return true;
   });
 }
@@ -2062,11 +2049,6 @@ function bindEvents() {
 
   refs.toggleSmall.addEventListener("change", () => {
     state.includeSmall = refs.toggleSmall.checked;
-    refreshPools();
-  });
-
-  refs.toggleKOnly.addEventListener("change", () => {
-    state.kOnly = refs.toggleKOnly.checked;
     refreshPools();
   });
 
