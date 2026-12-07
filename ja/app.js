@@ -117,20 +117,216 @@ const SOKUON = [
   [["xtsu", "ltsu", "xtu", "ltu"], "っ", "ッ", "t"]
 ];
 
-const WORDS = [
-  { kana: "さくら", answers: ["sakura"], script: "hiragana" },
-  { kana: "ねこ", answers: ["neko"], script: "hiragana" },
-  { kana: "がっこう", answers: ["gakkou", "gakkō"], script: "hiragana", hasSokuon: true, hasDakuten: true },
-  { kana: "きょう", answers: ["kyou", "kyō"], script: "hiragana", hasSmall: true, hasK: true },
-  { kana: "ぱん", answers: ["pan"], script: "hiragana", hasHandakuten: true },
-  { kana: "きしゃ", answers: ["kisha"], script: "hiragana", hasK: true },
-  { kana: "カメラ", answers: ["kamera"], script: "katakana", hasK: true },
-  { kana: "ケーキ", answers: ["keeki", "kēki", "ke-ki"], script: "katakana", hasK: true },
-  { kana: "コーヒー", answers: ["koohii", "kōhī", "ko-hi-"], script: "katakana", hasK: true },
-  { kana: "バッグ", answers: ["baggu"], script: "katakana", hasDakuten: true, hasSokuon: true },
-  { kana: "キャット", answers: ["kyatto"], script: "katakana", hasSmall: true, hasSokuon: true, hasK: true },
-  { kana: "パン", answers: ["pan"], script: "katakana", hasHandakuten: true }
-];
+// Words: "kana nghĩa" per line. Flags (dakuten, っ, small kana…) and romaji are derived
+// automatically (see wordInfo / tokenizeKana), so only the spelling and meaning go here.
+const WORD_LIST = `
+さくら|hoa anh đào
+ねこ|con mèo
+いぬ|con chó
+やま|núi
+かわ|sông
+うみ|biển
+そら|bầu trời
+あめ|mưa
+はな|hoa
+みず|nước
+くるま|ô tô
+つくえ|cái bàn
+あたま|cái đầu
+ともだち|bạn bè
+なまえ|tên
+かぞく|gia đình
+でんわ|điện thoại
+ごはん|cơm
+ぱん|bánh mì
+きく|nghe
+ここ|chỗ này
+かき|quả hồng
+かぎ|chìa khoá
+けが|vết thương
+ごご|buổi chiều
+がっこう|trường học
+きって|con tem
+きっぷ|vé (tàu, xe)
+ざっし|tạp chí
+にっき|nhật ký
+はっぱ|lá cây
+いっぷん|1 phút
+いっかい|tầng 1, 1 lần
+みっつ|3 cái
+よっつ|4 cái
+むっつ|6 cái
+やっつ|8 cái
+ちょっと|một chút
+まって|hãy đợi
+もっと|hơn nữa
+きっと|chắc chắn
+ずっと|suốt, mãi
+やっぱり|quả nhiên
+いっしょ|cùng nhau
+しゅっぱつ|xuất phát
+けっこん|kết hôn
+けっこう|khá, được rồi
+せっけん|xà phòng
+さっき|lúc nãy
+まっすぐ|thẳng
+あさって|ngày kia
+おっと|chồng
+はっきり|rõ ràng
+いらっしゃい|xin mời vào
+ろっぴゃく|600
+はっぴゃく|800
+しゅっちょう|đi công tác
+おかあさん|mẹ
+おばあさん|bà
+おにいさん|anh trai
+おじいさん|ông
+おねえさん|chị gái
+おとうさん|bố
+おおきい|to, lớn
+とおい|xa
+とおり|đường phố
+こおり|đá (nước đá)
+おおさか|Osaka
+くうき|không khí
+すうがく|toán học
+ゆうびん|bưu điện
+ゆうめい|nổi tiếng
+ふうとう|phong bì
+せんせい|giáo viên
+とけい|đồng hồ
+えいが|phim
+えいご|tiếng Anh
+きれい|đẹp, sạch
+ていねい|lịch sự
+がくせい|học sinh
+ありがとう|cảm ơn
+おはよう|chào buổi sáng
+こうえん|công viên
+こうこう|trường cấp 3
+どうぞ|xin mời
+ひこうき|máy bay
+おとうと|em trai
+いもうと|em gái
+ちいさい|nhỏ
+いいえ|không
+きょう|hôm nay
+きしゃ|tàu hoả, nhà báo
+しゃしん|ảnh
+でんしゃ|tàu điện
+じしょ|từ điển
+いしゃ|bác sĩ
+おちゃ|trà
+ちゃわん|bát ăn cơm
+きゃく|khách
+ひゃく|100
+さんびゃく|300
+しゅくだい|bài tập về nhà
+しゅみ|sở thích
+じゅう|10
+きゅう|9
+ちゅうごく|Trung Quốc
+ぎゅうにゅう|sữa
+りょこう|du lịch
+びょういん|bệnh viện
+びよういん|tiệm làm tóc
+としょかん|thư viện
+べんきょう|học
+りょうり|món ăn, nấu ăn
+じょうず|giỏi
+しょうがつ|Tết
+きょうしつ|lớp học
+ちょうど|vừa đúng
+みょうじ|họ
+じゅぎょう|giờ học
+とうきょう|Tokyo
+カメラ|máy ảnh
+パン|bánh mì
+テレビ|tivi
+ラジオ|radio
+ホテル|khách sạn
+ナイフ|con dao
+トマト|cà chua
+ピアノ|đàn piano
+バナナ|chuối
+ズボン|quần dài
+ネクタイ|cà vạt
+バス|xe buýt
+ケーキ|bánh ngọt
+コーヒー|cà phê
+ビール|bia
+スーパー|siêu thị
+ノート|vở
+カード|thẻ
+ゲーム|trò chơi
+ボール|quả bóng
+プール|bể bơi
+メール|thư điện tử
+テーブル|cái bàn
+コート|áo khoác
+タクシー|taxi
+スポーツ|thể thao
+セーター|áo len
+スカート|váy
+デパート|bách hoá
+エレベーター|thang máy
+カレー|cà ri
+ラーメン|mì ramen
+アイスクリーム|kem
+チーズ|phô mai
+ジュース|nước ép
+ギター|đàn ghi-ta
+ボールペン|bút bi
+サッカー|bóng đá
+クッキー|bánh quy
+カップ|cái cốc
+ベッド|giường
+ロボット|rô-bốt
+ポケット|túi áo
+バッグ|túi xách
+キャット|con mèo (cat)
+チケット|vé
+ネット|mạng internet
+マッチ|que diêm
+スリッパ|dép đi trong nhà
+ヨット|thuyền buồm
+シャツ|áo sơ mi
+シャワー|vòi sen
+ジャム|mứt
+キャベツ|bắp cải
+チョコレート|sô-cô-la
+ジョギング|chạy bộ
+ニュース|tin tức
+メニュー|thực đơn
+コンピューター|máy tính
+パーティー|bữa tiệc
+フォーク|cái nĩa
+ファイル|tệp, tài liệu
+カフェ|quán cà phê
+チェック|kiểm tra
+ソファー|ghế sofa
+フィルム|cuộn phim
+`.trim().split("\n").map((line) => {
+  const [kana, meaning] = line.split("|");
+  return wordInfo(kana, meaning);
+});
+
+function wordInfo(kana, meaning) {
+  const has = (re) => re.test(kana);
+  return {
+    kana,
+    meaning,
+    script: /[\u30a1-\u30fa]/.test(kana) ? "katakana" : "hiragana",
+    hasDakuten: has(/[がぎぐげござじずぜぞだぢづでどばびぶべぼガギグゲゴザジズゼゾダヂヅデドバビブベボ]/),
+    hasHandakuten: has(/[ぱぴぷぺぽパピプペポ]/),
+    hasSmall: has(/[ゃゅょぁぃぅぇぉャュョァィゥェォ]/),
+    hasSokuon: has(/[っッ]/),
+    // "Chỉ nhóm hàng K": every syllable is from the K row (か/が…), plus っ ー ゃゅょ.
+    hasK: /^[かきくけこがぎぐげごカキクケコガギグゲゴっッーゃゅょャュョ]+$/.test(kana)
+  };
+}
+
+const WORDS = WORD_LIST;
 
 const state = {
   scripts: new Set(["hiragana", "katakana"]),
@@ -248,12 +444,6 @@ const CHART_VOICED = [
   ["p", ["ぱ", "ぴ", "ぷ", "ぺ", "ぽ"]]
 ];
 
-const CHART_SMALL = [
-  ["", ["ぁ", "ぃ", "ぅ", "ぇ", "ぉ"]],
-  ["", ["ゃ", null, "ゅ", null, "ょ"]],
-  ["", [null, null, "っ", null, null]]
-];
-
 const YOON_BASES = [
   ["き", "ky"], ["し", "sh"], ["ち", "ch"], ["に", "ny"], ["ひ", "hy"],
   ["み", "my"], ["り", "ry"], ["ぎ", "gy"], ["じ", "j"], ["び", "by"], ["ぴ", "py"]
@@ -274,6 +464,71 @@ const HIRA_TO_ROMAJI = (() => {
   [...DAKUTEN, ...HANDAKUTEN, ...SMALL, ...SOKUON].forEach(add);
   return map;
 })();
+
+// Sokuon (っ) and chōon (long vowels): rule notes, example words, minimal pairs.
+// Words: [kana, romaji, nghĩa]. Katakana words use their own list since long vowels are written ー.
+const CHART_EXTRAS = [
+  {
+    title: "Âm ngắt (Sokuon) っ ッ",
+    rules: [
+      "Chữ っ / ッ nhỏ không có âm riêng: nó gấp đôi phụ âm của chữ đứng sau và tạo một nhịp ngắt ngắn (như dừng hơi một chút).",
+      "Romaji: viết đôi phụ âm, ví dụ きって → kitte, いっぷん → ippun. Trước ch viết tch: まっちゃ → matcha.",
+      "Không đứng trước nguyên âm hay ん. Một nhịp っ dài bằng một chữ, nên きて (2 nhịp) khác hẳn きって (3 nhịp)."
+    ],
+    hira: [
+      ["きって", "kitte", "con tem"],
+      ["がっこう", "gakkō", "trường học"],
+      ["ざっし", "zasshi", "tạp chí"],
+      ["いっぷん", "ippun", "1 phút"],
+      ["まっちゃ", "matcha", "trà xanh"],
+      ["ちょっと", "chotto", "một chút"]
+    ],
+    kata: [
+      ["カップ", "kappu", "cái cốc"],
+      ["ベッド", "beddo", "giường"],
+      ["ロボット", "robotto", "rô-bốt"],
+      ["サッカー", "sakkā", "bóng đá"],
+      ["クッキー", "kukkī", "bánh quy"],
+      ["ポケット", "poketto", "túi áo"]
+    ],
+    pairs: [
+      [["きて", "kite", "hãy đến"], ["きって", "kitte", "con tem"]],
+      [["さか", "saka", "con dốc"], ["さっか", "sakka", "nhà văn"]],
+      [["おと", "oto", "âm thanh"], ["おっと", "otto", "chồng"]]
+    ]
+  },
+  {
+    title: "Trường âm (Chōon) ー",
+    rules: [
+      "Trường âm là nguyên âm kéo dài gấp đôi (2 nhịp). Đọc ngắn hay dài sai là thành từ khác.",
+      "Hiragana thêm một nguyên âm: hàng a + あ, hàng i + い, hàng u + う, hàng e + い (đôi khi え), hàng o + う (đôi khi お). Lưu ý えい, おう thường đọc là ee, oo.",
+      "Katakana dùng dấu gạch ー (viết dọc thì là gạch đứng): コーヒー, ケーキ. Romaji ghi bằng dấu ngang (ā) hoặc đôi nguyên âm (kōhī = koohii)."
+    ],
+    hira: [
+      ["おかあさん", "okāsan", "mẹ"],
+      ["おにいさん", "onīsan", "anh trai"],
+      ["くうき", "kūki", "không khí"],
+      ["おねえさん", "onēsan", "chị gái"],
+      ["せんせい", "sensei", "giáo viên"],
+      ["おとうさん", "otōsan", "bố"],
+      ["おおきい", "ōkii", "to, lớn"]
+    ],
+    kata: [
+      ["カード", "kādo", "thẻ"],
+      ["ビール", "bīru", "bia"],
+      ["スーパー", "sūpā", "siêu thị"],
+      ["ケーキ", "kēki", "bánh ngọt"],
+      ["ノート", "nōto", "vở"],
+      ["コーヒー", "kōhī", "cà phê"]
+    ],
+    pairs: [
+      [["おばさん", "obasan", "cô, dì"], ["おばあさん", "obāsan", "bà"]],
+      [["おじさん", "ojisan", "chú, bác"], ["おじいさん", "ojīsan", "ông"]],
+      [["ゆき", "yuki", "tuyết"], ["ゆうき", "yūki", "dũng khí"]],
+      [["ここ", "koko", "chỗ này"], ["こうこう", "kōkō", "trường cấp 3"]]
+    ]
+  }
+];
 
 const chartState = { script: "hiragana", showRomaji: true };
 const canSpeak = "speechSynthesis" in window && typeof SpeechSynthesisUtterance === "function";
@@ -344,6 +599,64 @@ function makeChartSection(title, rows, { cols = 5, header = VOWELS, romajiFor } 
   return section;
 }
 
+function makeWordCell([kana, romaji, meaning]) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "kanaCell wordCell";
+  const k = document.createElement("span");
+  k.className = "kana";
+  k.textContent = kana;
+  const ro = document.createElement("span");
+  ro.className = "romaji";
+  ro.textContent = romaji;
+  const vi = document.createElement("span");
+  vi.className = "meaning";
+  vi.textContent = meaning;
+  btn.append(k, ro, vi);
+  btn.setAttribute("aria-label", `${kana} ${romaji} ${meaning}`);
+  btn.addEventListener("click", () => speakKana(kana, btn));
+  return btn;
+}
+
+function makeExtraSection(extra) {
+  const section = document.createElement("div");
+  section.className = "chartSection chartExtra";
+  const h = document.createElement("h3");
+  h.textContent = extra.title;
+  const rules = document.createElement("ul");
+  rules.className = "chartRules";
+  extra.rules.forEach((text) => {
+    const li = document.createElement("li");
+    li.textContent = text;
+    rules.appendChild(li);
+  });
+  section.append(h, rules);
+
+  const words = [];
+  if (chartState.script !== "katakana") words.push(...extra.hira);
+  if (chartState.script !== "hiragana") words.push(...extra.kata);
+  const grid = document.createElement("div");
+  grid.className = "wordGrid";
+  words.forEach((w) => grid.appendChild(makeWordCell(w)));
+  section.appendChild(grid);
+
+  const pairTitle = document.createElement("h4");
+  pairTitle.textContent = "Cặp từ dễ nhầm (bấm để nghe so sánh)";
+  const pairs = document.createElement("div");
+  pairs.className = "pairGrid";
+  extra.pairs.forEach(([a, b]) => {
+    const row = document.createElement("div");
+    row.className = "pairRow";
+    const vs = document.createElement("span");
+    vs.className = "pairVs";
+    vs.textContent = "≠";
+    row.append(makeWordCell(a), vs, makeWordCell(b));
+    pairs.appendChild(row);
+  });
+  section.append(pairTitle, pairs);
+  return section;
+}
+
 function renderChart() {
   const lookup = (_row, hira) => (hira ? HIRA_TO_ROMAJI.get(hira) : "");
   refs.chartBody.replaceChildren(
@@ -354,7 +667,7 @@ function renderChart() {
       header: ["ya", "yu", "yo"],
       romajiFor: (row, _hira, i) => row[2][i]
     }),
-    makeChartSection("Chữ nhỏ", CHART_SMALL, { romajiFor: lookup })
+    ...CHART_EXTRAS.map(makeExtraSection)
   );
   refs.chartBody.classList.toggle("hideRomaji", !chartState.showRomaji);
 }
@@ -640,7 +953,7 @@ function nextInputQuestion() {
   if (!q) q = pickRandom(picked.pool);
   state.inputQuestion = picked.type === "single"
     ? { type: "single", display: q.kana, answers: q.answers, revealed: false }
-    : { type: "word", display: q.kana, answers: q.answers, revealed: false };
+    : { type: "word", display: q.kana, answers: q.answers, tokens: q.tokens, revealed: false };
 
   refs.inputPrompt.textContent = state.inputQuestion.display;
   refs.inputAnswer.value = "";
@@ -665,7 +978,7 @@ function submitInputAnswer(event) {
 
   const user = sanitizeRomaji(refs.inputAnswer.value);
   const valid = state.inputQuestion.answers.map(sanitizeRomaji);
-  const ok = valid.includes(user);
+  const ok = valid.includes(user) || (state.inputQuestion.tokens && matchWordRomaji(state.inputQuestion.tokens, user));
 
   if (ok) {
     if (!state.inputQuestion.revealed) setInputStreak(state.inputStreak + 1);
@@ -776,7 +1089,7 @@ function nextFlashQuestion() {
   const card = pickRandom(picked.pool);
   state.flashQuestion = picked.type === "single"
     ? { front: card.kana, back: card.answers.join(" / ") }
-    : { front: card.kana, back: card.answers.join(" / ") };
+    : { front: card.kana, back: `${card.answers[0]} · ${card.meaning}` };
 
   state.flashRevealed = false;
   refs.flashFront.textContent = state.flashQuestion.front;
@@ -804,6 +1117,9 @@ const TYPING_WORDS = (
   "ほんや きんようび おんな ぱんや きゃく ちょっと"
 ).split(" ");
 
+// Hiragana words from WORDS join the typing list (duplicates removed).
+TYPING_WORDS.push(...WORDS.filter((w) => w.script === "hiragana" && !TYPING_WORDS.includes(w.kana)).map((w) => w.kana));
+
 const TYPING_DURATION = 60;
 
 const SYLLABLES = (() => {
@@ -821,8 +1137,23 @@ const YOON_PREFIX = {
 const YOON_VOWEL = { ゃ: "a", ゅ: "u", ょ: "o" };
 
 // Turns a hiragana word into tokens; each token is the list of accepted romaji spellings.
+// Katakana combos for foreign sounds (written here in hiragana): ティ, ファ, チェ…
+const EXT_COMBOS = {
+  ふぁ: ["fa"], ふぃ: ["fi"], ふぇ: ["fe"], ふぉ: ["fo"],
+  てぃ: ["ti", "thi"], でぃ: ["di", "dhi"], とぅ: ["tu", "twu"], どぅ: ["du", "dwu"],
+  ちぇ: ["che", "tye"], しぇ: ["she", "sye"], じぇ: ["je", "zye", "jye"],
+  うぃ: ["wi"], うぇ: ["we"], うぉ: ["wo"]
+};
+
+const toHiragana = (text) =>
+  [...text].map((ch) => {
+    const code = ch.charCodeAt(0);
+    return code >= 0x30a1 && code <= 0x30f6 ? String.fromCharCode(code - 0x60) : ch;
+  }).join("");
+
+// Accepts hiragana or katakana (ー = lengthen the previous vowel: "aa" or "-").
 function tokenizeKana(word) {
-  const chars = [...word];
+  const chars = [...toHiragana(word)];
   const tokens = [];
   let sokuon = false;
 
@@ -831,7 +1162,18 @@ function tokenizeKana(word) {
     const next = chars[i + 1];
     let alts;
 
-    if (YOON_PREFIX[ch] && YOON_VOWEL[next]) {
+    if (ch === "ー") {
+      const prev = tokens[tokens.length - 1];
+      const vowel = prev && !prev.nasal ? prev.alts[0].slice(-1) : "";
+      tokens.push({ alts: /[aeiou]/.test(vowel) ? [vowel, "-"] : ["-"] });
+      continue;
+    }
+
+    if (EXT_COMBOS[ch + next]) {
+      alts = [...EXT_COMBOS[ch + next]];
+      for (const a of SYLLABLES.get(ch)) for (const s of SYLLABLES.get(next)) alts.push(a + s);
+      i += 1;
+    } else if (YOON_PREFIX[ch] && YOON_VOWEL[next]) {
       alts = YOON_PREFIX[ch].map((p) => p + YOON_VOWEL[next]);
       for (const a of SYLLABLES.get(ch)) for (const s of SYLLABLES.get(next)) alts.push(a + s);
       i += 1;
@@ -886,6 +1228,21 @@ function matchRomaji(tokens, input, prefix = false) {
 }
 
 const primaryRomaji = (tokens) => tokens.map((alts) => alts[0]).join("");
+
+WORDS.forEach((word) => {
+  word.tokens = tokenizeKana(word.kana);
+  word.answers = [primaryRomaji(word.tokens)];
+});
+
+// Romaji with macrons (kōhī, okāsan): try ā→aa, ō→ou / oo…
+function matchWordRomaji(tokens, input) {
+  const variants = new Set([input]);
+  if (/[āīūēōâîûêô]/.test(input)) {
+    const base = input.replace(/[āâ]/g, "aa").replace(/[īî]/g, "ii").replace(/[ūû]/g, "uu").replace(/[ēê]/g, "ee");
+    variants.add(base.replace(/[ōô]/g, "ou")).add(base.replace(/[ōô]/g, "oo"));
+  }
+  return [...variants].some((v) => matchRomaji(tokens, v));
+}
 
 const typing = {
   words: [],

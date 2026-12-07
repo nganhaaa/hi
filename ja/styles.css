@@ -457,6 +457,53 @@ button.ghost {
   visibility: hidden;
 }
 
+.chartRules {
+  margin: 0 0 0.7rem;
+  padding-left: 1.2rem;
+  color: #314047;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.chartExtra h4 {
+  margin: 0.9rem 0 0.45rem;
+  font-size: 0.9rem;
+  color: #314047;
+}
+
+.wordGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 0.35rem;
+}
+
+.wordCell .kana {
+  font-size: 1.35rem;
+}
+
+.wordCell .meaning {
+  font-size: 0.78rem;
+  color: #314047;
+}
+
+.pairGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 0.5rem;
+}
+
+.pairRow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.pairVs {
+  color: var(--muted);
+  font-weight: 700;
+}
+
 .typingStats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
