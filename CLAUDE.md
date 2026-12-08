@@ -83,11 +83,11 @@ Một trang, toàn bộ logic nằm trong `ja/app.js`. (Trước đây là `ja/i
 
 - **Bộ lọc** (sidebar): Hiragana/Katakana; phạm vi theo bảng, theo hàng hoặc chọn lẻ; các tuỳ chọn dakuten, handakuten, っ, chữ nhỏ (ゃゅょ).
 - **Câu hỏi về từ** chỉ dùng từ mà *mọi* chữ đều nằm trong pool đã lọc (`buildWordPool`, cho phép ー).
-- **Danh sách từ:** `WORD_LIST` gồm khoảng 180 từ, mỗi dòng `kana|nghĩa`. Nhiều từ có っ, trường âm và ゃゅょ, cùng từ katakana có ー và các tổ hợp ティ/ファ/チェ. `wordInfo` tự suy ra hệ chữ và các cờ (`hasDakuten`, `hasSmall`, `hasSokuon`…). Romaji được tạo tự động bằng `tokenizeKana`, hàm này nhận cả katakana, ー (lặp nguyên âm hoặc `-`) và `EXT_COMBOS`. Tab Nhập romaji chấp nhận mọi cách gõ hợp lệ, kể cả có dấu ngang (`kōhī`). Từ hiragana cũng được thêm vào danh sách Typing.
+- **Danh sách từ:** `WORD_LIST` gồm khoảng 400 từ (hơn 300 từ hiragana, chia theo chủ đề: con vật, đồ ăn, cơ thể, thiên nhiên, thời gian, gia đình, nơi chốn, đồ vật, động từ, tính từ, câu chào, vị trí), mỗi dòng `kana|nghĩa`. Nhiều từ có っ, trường âm và ゃゅょ, cùng từ katakana có ー và các tổ hợp ティ/ファ/チェ. `wordInfo` tự suy ra hệ chữ và các cờ (`hasDakuten`, `hasSmall`, `hasSokuon`…). Romaji được tạo tự động bằng `tokenizeKana`, hàm này nhận cả katakana, ー (lặp nguyên âm hoặc `-`) và `EXT_COMBOS`. Tab Nhập romaji chấp nhận mọi cách gõ hợp lệ, kể cả có dấu ngang (`kōhī`). Từ hiragana cũng được thêm vào danh sách Typing.
 - **Tab:**
-  - **Nhập romaji:** có streak, không lặp lại chữ vừa hỏi. Đã bấm "Ra đáp án" thì câu đó không được cộng streak.
+  - **Nhập romaji:** có streak, không lặp lại chữ vừa hỏi. Đã bấm "Ra đáp án" thì câu đó không được cộng streak. Trả lời đúng một **từ** thì dừng 2 giây (`INPUT_PAUSE_MS`): tô xanh, hiện romaji + nghĩa và đọc từ bằng TTS, rồi mới sang câu mới. Bấm Enter trong lúc dừng thì sang ngay. Chữ lẻ thì sang câu mới ngay, không dừng.
   - **Chọn chữ:** đáp án nhiễu không được trùng romaji hay trùng kana.
-  - **Flashcard.**
+  - **Flashcard:** lật sang mặt sau thì đọc chữ/từ bằng TTS `ja-JP`.
   - **Bảng chữ cái:** có phát âm `ja-JP`. Cuối bảng có mục Âm ngắt (っ) và Trường âm (`CHART_EXTRAS`): quy tắc, từ ví dụ (hiragana/katakana theo nút chọn hệ chữ) và cặp từ dễ nhầm.
   - **Typing 1 phút:** gõ romaji, tính WPM.
   - **Tập viết:** canvas, có chế độ viết đè / tự viết, có chấm điểm.

@@ -238,6 +238,18 @@ button.ghost {
   font-size: clamp(2rem, 9vw, 4rem);
 }
 
+.bigPrompt.solved {
+  border-color: var(--ok);
+  color: var(--ok);
+  background: #eefaf2;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+#inputAnswer.ok {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
 .promptWrap {
   position: relative;
 }

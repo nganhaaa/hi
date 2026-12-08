@@ -234,6 +234,233 @@ const WORD_LIST = `
 みょうじ|họ
 じゅぎょう|giờ học
 とうきょう|Tokyo
+とり|con chim
+さかな|con cá
+うし|con bò
+うま|con ngựa
+ぶた|con lợn
+ひつじ|con cừu
+さる|con khỉ
+うさぎ|con thỏ
+くま|con gấu
+ぞう|con voi
+きつね|con cáo
+かめ|con rùa
+へび|con rắn
+かえる|con ếch
+むし|côn trùng
+ねずみ|con chuột
+にわとり|con gà
+あひる|con vịt
+とら|con hổ
+くじら|cá voi
+いるか|cá heo
+たまご|trứng
+にく|thịt
+やさい|rau
+くだもの|trái cây
+りんご|quả táo
+みかん|quả quýt
+いちご|dâu tây
+ぶどう|quả nho
+すいか|dưa hấu
+おにぎり|cơm nắm
+すし|sushi
+そば|mì soba
+うどん|mì udon
+みそしる|canh miso
+おかし|bánh kẹo
+しお|muối
+さとう|đường
+しょうゆ|xì dầu
+こめ|gạo
+とうふ|đậu phụ
+おべんとう|cơm hộp
+あさごはん|bữa sáng
+ばんごはん|bữa tối
+のみもの|đồ uống
+たべもの|đồ ăn
+みみ|tai
+くち|miệng
+あし|chân
+ゆび|ngón tay
+かお|khuôn mặt
+おなか|bụng
+せなか|lưng
+くび|cổ
+のど|họng
+からだ|cơ thể
+こころ|trái tim, tâm hồn
+もり|rừng
+いけ|cái ao
+しま|hòn đảo
+いし|hòn đá
+すな|cát
+つき|mặt trăng
+ほし|ngôi sao
+たいよう|mặt trời
+くも|mây
+かぜ|gió
+ゆき|tuyết
+かみなり|sấm sét
+にじ|cầu vồng
+なみ|sóng
+はる|mùa xuân
+なつ|mùa hè
+あき|mùa thu
+ふゆ|mùa đông
+あさ|buổi sáng
+ひる|buổi trưa
+よる|buổi tối
+ゆうがた|chiều tối
+あした|ngày mai
+きのう|hôm qua
+まいにち|mỗi ngày
+いま|bây giờ
+じかん|thời gian
+しゅうまつ|cuối tuần
+ことし|năm nay
+らいねん|năm sau
+ちち|bố (của mình)
+はは|mẹ (của mình)
+あに|anh trai (của mình)
+あね|chị gái (của mình)
+こども|trẻ em
+おとな|người lớn
+あかちゃん|em bé
+おとこのこ|bé trai
+おんなのこ|bé gái
+ひと|người
+みんな|mọi người
+わたし|tôi
+あなた|bạn
+かのじょ|cô ấy, bạn gái
+いえ|ngôi nhà
+へや|căn phòng
+みせ|cửa hàng
+えき|nhà ga
+まち|thị trấn, phố
+むら|ngôi làng
+くに|đất nước
+かいしゃ|công ty
+ぎんこう|ngân hàng
+じんじゃ|đền thần đạo
+おてら|ngôi chùa
+だいがく|đại học
+しょくどう|nhà ăn
+だいどころ|nhà bếp
+にわ|khu vườn
+みち|con đường
+かさ|cái ô
+かばん|cặp sách
+くつ|giày
+ぼうし|mũ
+めがね|kính mắt
+ほん|sách
+えんぴつ|bút chì
+かぎ|chìa khoá
+さいふ|ví tiền
+まど|cửa sổ
+いす|cái ghế
+ふとん|chăn nệm
+でんき|điện, đèn
+しんぶん|báo
+てがみ|lá thư
+おかね|tiền
+ふく|quần áo
+はさみ|cái kéo
+はこ|cái hộp
+かがみ|cái gương
+まくら|cái gối
+おもちゃ|đồ chơi
+にんぎょう|búp bê
+じてんしゃ|xe đạp
+ふね|con thuyền
+ちかてつ|tàu điện ngầm
+たべる|ăn
+のむ|uống
+みる|xem, nhìn
+きく|nghe
+よむ|đọc
+かく|viết
+はなす|nói chuyện
+いく|đi
+くる|đến
+ねる|ngủ
+おきる|thức dậy
+あるく|đi bộ
+はしる|chạy
+およぐ|bơi
+あそぶ|chơi
+うたう|hát
+おどる|nhảy múa
+かう|mua
+まつ|chờ đợi
+わかる|hiểu
+わすれる|quên
+おぼえる|ghi nhớ
+あける|mở
+しめる|đóng
+つくる|làm, chế tạo
+あらう|rửa
+すわる|ngồi
+たつ|đứng
+わらう|cười
+なく|khóc
+あつい|nóng
+さむい|lạnh (thời tiết)
+つめたい|lạnh (khi chạm vào)
+たかい|cao, đắt
+やすい|rẻ
+あたらしい|mới
+ふるい|cũ
+おいしい|ngon
+たのしい|vui
+かなしい|buồn
+はやい|nhanh, sớm
+おそい|chậm, muộn
+ながい|dài
+みじかい|ngắn
+あかい|màu đỏ
+あおい|màu xanh dương
+しろい|màu trắng
+くろい|màu đen
+やさしい|hiền, dễ
+むずかしい|khó
+いそがしい|bận
+かわいい|dễ thương
+あまい|ngọt
+からい|cay
+げんき|khoẻ mạnh
+しずか|yên tĩnh
+にぎやか|náo nhiệt
+すき|thích
+きらい|ghét
+さようなら|tạm biệt
+すみません|xin lỗi, làm ơn
+ごめんなさい|xin lỗi (thân mật)
+おやすみ|chúc ngủ ngon
+いただきます|mời mọi người ăn
+ごちそうさま|cảm ơn vì bữa ăn
+はじめまして|rất vui được gặp
+おめでとう|chúc mừng
+ただいま|tôi về rồi đây
+おかえり|mừng bạn về nhà
+いってきます|tôi đi đây
+だいじょうぶ|không sao
+ひとつ|1 cái
+ふたつ|2 cái
+いつつ|5 cái
+ななつ|7 cái
+ここのつ|9 cái
+みぎ|bên phải
+ひだり|bên trái
+うえ|bên trên
+した|bên dưới
+まえ|phía trước
+うしろ|phía sau
+そと|bên ngoài
+なか|bên trong
 カメラ|máy ảnh
 パン|bánh mì
 テレビ|tivi
@@ -670,6 +897,7 @@ function pickJaVoice() {
 
 function speakKana(hira, btn) {
   if (!canSpeak) return;
+  if (!jaVoice) pickJaVoice();
   // っ alone has no sound; read its name instead.
   const text = hira === "っ" ? "ちいさいつ" : hira;
   speechSynthesis.cancel();
@@ -677,8 +905,10 @@ function speakKana(hira, btn) {
   utter.lang = "ja-JP";
   if (jaVoice) utter.voice = jaVoice;
   utter.rate = 0.8;
-  btn.classList.add("playing");
-  utter.onend = utter.onerror = () => btn.classList.remove("playing");
+  if (btn) {
+    btn.classList.add("playing");
+    utter.onend = utter.onerror = () => btn.classList.remove("playing");
+  }
   speechSynthesis.speak(utter);
 }
 
@@ -913,7 +1143,20 @@ function setFeedback(node, msg, ok) {
   node.classList.add(ok ? "ok" : "bad");
 }
 
+// After a correct word answer the question stays on screen for INPUT_PAUSE_MS
+// (meaning shown, word read aloud) before the next one appears.
+const INPUT_PAUSE_MS = 2000;
+let inputAdvanceTimer = null;
+
+function cancelInputAdvance() {
+  clearTimeout(inputAdvanceTimer);
+  inputAdvanceTimer = null;
+  refs.inputPrompt.classList.remove("solved");
+  refs.inputAnswer.classList.remove("ok");
+}
+
 function nextInputQuestion() {
+  cancelInputAdvance();
   const mode = refs.inputModeType.value;
   const picked = getPoolForMode(mode);
 
@@ -940,7 +1183,7 @@ function nextInputQuestion() {
   if (!q) q = pickRandom(picked.pool);
   state.inputQuestion = picked.type === "single"
     ? { type: "single", display: q.kana, answers: q.answers, revealed: false }
-    : { type: "word", display: q.kana, answers: q.answers, tokens: q.tokens, revealed: false };
+    : { type: "word", display: q.kana, answers: q.answers, tokens: q.tokens, meaning: q.meaning, revealed: false };
 
   refs.inputPrompt.textContent = state.inputQuestion.display;
   refs.inputAnswer.value = "";
@@ -962,15 +1205,33 @@ function setInputStreak(value) {
 function submitInputAnswer(event) {
   event.preventDefault();
   if (!state.inputQuestion) return;
+  // Enter during the pause skips straight to the next question.
+  if (inputAdvanceTimer) {
+    nextInputQuestion();
+    return;
+  }
 
   const user = sanitizeRomaji(refs.inputAnswer.value);
   const valid = state.inputQuestion.answers.map(sanitizeRomaji);
   const ok = valid.includes(user) || (state.inputQuestion.tokens && matchWordRomaji(state.inputQuestion.tokens, user));
 
   if (ok) {
-    if (!state.inputQuestion.revealed) setInputStreak(state.inputStreak + 1);
-    nextInputQuestion();
-    setFeedback(refs.inputFeedback, "Đúng rồi!", true);
+    const q = state.inputQuestion;
+    if (!q.revealed) setInputStreak(state.inputStreak + 1);
+    // Single kana: move on immediately, as before. Words pause to show meaning + audio.
+    if (q.type === "single") {
+      nextInputQuestion();
+      setFeedback(refs.inputFeedback, "Đúng rồi!", true);
+      return;
+    }
+    setFeedback(refs.inputFeedback, `Đúng rồi! ${q.display} = ${q.answers[0]} · ${q.meaning}`, true);
+    refs.inputPrompt.classList.add("solved");
+    refs.inputAnswer.classList.add("ok");
+    speakKana(q.display);
+    inputAdvanceTimer = setTimeout(() => {
+      nextInputQuestion();
+      refs.inputAnswer.focus();
+    }, INPUT_PAUSE_MS);
   } else {
     setInputStreak(0);
     setFeedback(refs.inputFeedback, "Chưa đúng. Thử lại hoặc bấm Ra đáp án.", false);
@@ -980,7 +1241,7 @@ function submitInputAnswer(event) {
 }
 
 function revealInputAnswer() {
-  if (!state.inputQuestion) return;
+  if (!state.inputQuestion || inputAdvanceTimer) return;
   state.inputQuestion.revealed = true;
   setInputStreak(0);
   const answerText = state.inputQuestion.answers.join(" / ");
@@ -1088,6 +1349,8 @@ function flipFlashCard() {
   if (!state.flashQuestion) return;
   state.flashRevealed = !state.flashRevealed;
   refs.flashBack.classList.toggle("hidden", !state.flashRevealed);
+  // Read the card aloud when it is turned to the answer side.
+  if (state.flashRevealed) speakKana(state.flashQuestion.front);
 }
 
 // ---------- Typing test ----------
