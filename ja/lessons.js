@@ -434,15 +434,25 @@ function choiceItem(item, score) {
     head.appendChild(q.wrap);
   }
   li.appendChild(head);
-  const long = options.some((o) => plainText(o).length > 14);
+  const long = listen || options.some((o) => plainText(o).length > 14);
   const opts = el("div", long ? "drillOpts n2Stack" : "drillOpts");
   const note = el("p", "drillNote hidden", vi);
   let missed = false;
   let done = false;
-  shuffle(options.map((o, i) => [o, i === 0])).forEach(([opt, right]) => {
+  shuffle(options.map((o, i) => [o, i === 0])).forEach(([opt, right], k) => {
     const b = el("button", "optionBtn drillOpt");
     b.type = "button";
-    b.append(...rubyNodes(opt));
+    // Listening: the options are heard with 🔊, their text stays hidden until answered.
+    let row = b;
+    if (listen) {
+      b.append(el("b", "listenKey", "ABCDEF"[k]), jaSpan(opt, "listenText"));
+      row = el("div", "listenRow");
+      const play = el("button", "ghost listenPlay", "🔊");
+      play.type = "button";
+      play.setAttribute("aria-label", "Nghe phương án");
+      play.addEventListener("click", () => speak(opt, play));
+      row.append(play, b);
+    } else b.append(...rubyNodes(opt));
     b.classList.add("jp");
     b.addEventListener("click", () => {
       if (done) return;
@@ -457,6 +467,7 @@ function choiceItem(item, score) {
       b.classList.add("optionBtnCorrect");
       if (slot) slot.replaceChildren(...rubyNodes(opt));
       if (reveal) reveal.classList.remove("hidden");
+      li.classList.add("revealed");
       note.classList.remove("hidden");
       li.classList.add(missed ? "doneLate" : "doneOk");
       score.done += 1;
@@ -465,7 +476,7 @@ function choiceItem(item, score) {
       const spoken = marked ? unbrace(text) : slot ? text.replace(GAP, opt) : `${text} ${opt}`;
       speak(spoken);
     });
-    opts.appendChild(b);
+    opts.appendChild(row);
   });
   li.append(opts, note);
   return li;

@@ -734,10 +734,20 @@ function markDone(li, note, score, missed) {
 function answerButtons(li, options, onRight, className = "drillOpts") {
   const opts = el("div", className);
   const st = { missed: false, done: false };
-  options.forEach(([nodes, right, cls]) => {
+  options.forEach(([nodes, right, cls, audio]) => {
     const b = el("button", `optionBtn drillOpt ${cls || ""}`.trim());
     b.type = "button";
     b.append(...nodes);
+    // Listening options: a 🔊 button reads the option; its text stays hidden until answered.
+    let row = b;
+    if (audio) {
+      row = el("div", "listenRow");
+      const play = el("button", "ghost listenPlay", "🔊");
+      play.type = "button";
+      play.setAttribute("aria-label", "Nghe phương án");
+      play.addEventListener("click", () => speak(audio, play));
+      row.append(play, b);
+    }
     b.addEventListener("click", () => {
       if (st.done) return;
       if (!right) {
@@ -751,7 +761,7 @@ function answerButtons(li, options, onRight, className = "drillOpts") {
       b.classList.add("optionBtnCorrect");
       onRight(st.missed, b);
     });
-    opts.appendChild(b);
+    opts.appendChild(row);
   });
   return opts;
 }
@@ -786,12 +796,16 @@ function choiceItem(item, score) {
   }
   li.appendChild(head);
   const note = drillNote(vi);
-  const long = options.some((o) => [...o].length > 6);
-  const list = shuffle(options.map((o, i) => [pyNodes(o), i === 0, "hz"]));
+  const long = kind === "l" || options.some((o) => [...o].length > 6);
+  const listenNodes = (o, i) => [el("b", "listenKey", "ABCDEF"[i]), pySpan(o, "listenText")];
+  const list = shuffle(options.map((o, i) => [pyNodes(o), i === 0, "hz", kind === "l" ? o : null])).map((x, i) =>
+    kind === "l" ? [listenNodes(x[3], i), ...x.slice(1)] : x
+  );
   li.appendChild(
     answerButtons(li, list, (missed) => {
       if (slot) slot.replaceChildren(...pyNodes(options[0]));
       reveal?.classList.remove("hidden");
+      li.classList.add("revealed");
       markDone(li, note, score, missed);
       speak(slot ? text.replace(GAP, options[0]) : kind === "l" || kind === "r" ? `${text}${options[0]}` : kind === "q" ? `${options[0]}${text}` : options[0]);
     }, long ? "drillOpts drillStack" : "drillOpts")

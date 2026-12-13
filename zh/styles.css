@@ -2765,3 +2765,29 @@ summary.wordRow::-webkit-details-marker {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
+
+/* Listening options: hidden text until the item is answered */
+.listenRow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.listenRow .optionBtn {
+  flex: 1;
+  justify-content: flex-start;
+  gap: 0.6rem;
+}
+
+.listenPlay {
+  min-height: 40px;
+}
+
+.listenKey {
+  margin-right: 0.6rem;
+  color: var(--muted);
+}
+
+.drillItem:not(.revealed) .listenText {
+  display: none;
+}
