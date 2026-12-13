@@ -40,7 +40,8 @@ const ALL_LESSONS = COURSES.flatMap((course) =>
   course.lessons.map((lesson) => ({
     ...lesson,
     course: course.id,
-    texts: (typeof LESSON_TEXTS !== "undefined" && LESSON_TEXTS[lesson.id]) || []
+    texts: (typeof LESSON_TEXTS !== "undefined" && LESSON_TEXTS[lesson.id]) || [],
+    exercises: (typeof HSK_EXERCISES !== "undefined" && HSK_EXERCISES[lesson.id]) || []
   }))
 );
 const lessonById = new Map(ALL_LESSONS.map((l) => [l.id, l]));

@@ -47,7 +47,7 @@
         <span class="stepNo">3</span>
         <span class="stepGlyph jp">語彙N2</span>
         <h2>Từ vựng N2 · Mimikara</h2>
-        <p><span id="n2UnitCount">14</span> unit theo đúng sách, 1160 từ (đang soạn dần, đã có <span id="n2WordCount">100</span> từ). Mỗi từ có nghĩa, Hán Việt, cụm hay dùng và câu ví dụ. <span id="n2DrillCount">140+</span> câu bài tập dạng đề JLPT.</p>
+        <p><span id="n2UnitCount">14</span> unit theo đúng thứ tự sách, <span id="n2WordCount">1160</span> từ. Mỗi từ có nghĩa, Hán Việt, cụm hay dùng và câu ví dụ. <span id="n2DrillCount">140+</span> câu bài tập dạng đề JLPT.</p>
         <span class="stepGo">Học từ vựng N2 →</span>
       </a>
     </section>
@@ -61,7 +61,7 @@
 
     <section class="panel lessonsPanel">
       <h2>Từ vựng N2 · Mimikara Oboeru</h2>
-      <p class="hint">Từ được chia theo từ loại như sách (danh từ, động từ, tính từ, phó từ, từ Katakana). Thứ tự từ 001–1160 theo sách; unit chưa soạn hiện "đang soạn". Nghĩa, cụm từ, câu ví dụ và bài tập do app tự soạn.</p>
+      <p class="hint">Từ được chia theo từ loại như sách (danh từ, động từ, tính từ, phó từ, từ Katakana). Thứ tự từ 001–1160 theo sách. Nghĩa, cụm từ, câu ví dụ và bài tập do app tự soạn.</p>
       <div id="n2Intro" class="courseIntro"></div>
       <div id="n2List" class="lessonList"></div>
     </section>
@@ -69,9 +69,23 @@
 
   <script src="mnn-data.js?v=20261207a"></script>
   <script src="mnn-exercises.js?v=20261206a"></script>
-  <script src="n2-data.js?v=20261207d"></script>
-  <script src="n2-u01.js?v=20261207b"></script>
-  <script src="n2-exercises.js?v=20261207a"></script>
+  <script src="mnn-jlpt.js?v=20261213a"></script>
+  <script src="n2-data.js?v=20261213a"></script>
+  <script src="n2-u01.js?v=20261213a"></script>
+  <script src="n2-u02.js?v=20261213a"></script>
+  <script src="n2-u03.js?v=20261213a"></script>
+  <script src="n2-u04.js?v=20261213a"></script>
+  <script src="n2-u05.js?v=20261213a"></script>
+  <script src="n2-u06.js?v=20261213a"></script>
+  <script src="n2-u07.js?v=20261213a"></script>
+  <script src="n2-u08.js?v=20261213a"></script>
+  <script src="n2-u09.js?v=20261213a"></script>
+  <script src="n2-u10.js?v=20261213a"></script>
+  <script src="n2-u11.js?v=20261213a"></script>
+  <script src="n2-u12.js?v=20261213a"></script>
+  <script src="n2-u13.js?v=20261213a"></script>
+  <script src="n2-u14.js?v=20261213a"></script>
+  <script src="n2-exercises.js?v=20261213a"></script>
   <script>
     const words = MNN_LESSONS.reduce((n, l) => n + l.words.length, 0);
     const drills = Object.values(MNN_EXERCISES).reduce((n, list) => n + list.length, 0);
@@ -138,7 +152,7 @@
     }
     const n2Last = n2Ready.find((u) => u.id === n2Saved.unit);
     const n2Text = document.createElement("p");
-    n2Text.textContent = `Mimikara Oboeru N2 · ${N2_UNITS.length} unit, 1160 từ · đã soạn ${n2Ready.length} unit (${n2Words} từ) · ${n2Drills} câu bài tập`;
+    n2Text.textContent = `Mimikara Oboeru N2 · ${n2Ready.length} unit · ${n2Words} từ · ${n2Drills} câu bài tập`;
     const n2Go = document.createElement("a");
     n2Go.className = "goBtn";
     n2Go.href = `n2.html?unit=${(n2Last || N2_UNITS[0]).id}`;

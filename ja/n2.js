@@ -234,7 +234,7 @@ function refreshPool() {
   state.pool = WORDS.filter((w) => units.has(w.unit) && state.types[typeKey(w)]);
   save();
   refs.poolStats.textContent = state.pool.length
-    ? `${state.pool.length} từ để luyện (đã soạn ${UNITS.length}/${ALL_UNITS.length} unit, ${WORDS.length}/1160 từ, ${UNITS.reduce((n, u) => n + u.exercises.length, 0)} câu bài tập).`
+    ? `${state.pool.length} từ để luyện (cả sách: ${UNITS.length < ALL_UNITS.length ? `đã soạn ${UNITS.length}/${ALL_UNITS.length} unit, ` : ""}${WORDS.length} từ, ${UNITS.reduce((n, u) => n + u.exercises.length, 0)} câu bài tập).`
     : "Chưa có từ nào. Hãy chọn unit / loại từ.";
   renderUnitNow();
   renderUnitView();

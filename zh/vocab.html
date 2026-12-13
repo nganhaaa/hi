@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261206a">
+  <link rel="stylesheet" href="styles.css?v=20261213a">
 </head>
 <body>
   <header class="hero">
@@ -24,7 +24,7 @@
     </nav>
     <p class="eyebrow">HSK Standard Course 1 – 2 · Phần 3</p>
     <h1>Bài học &amp; từ vựng</h1>
-    <p>Chọn giáo trình và bài đang học: xem ngữ pháp, mẫu câu, từ vựng rồi luyện nhập pinyin, trắc nghiệm, flashcard, nghe thanh điệu, typing và tập viết.</p>
+    <p>Chọn giáo trình và bài đang học: xem ngữ pháp, mẫu câu, từ vựng, làm bài tập theo dạng đề HSK rồi luyện nhập pinyin, trắc nghiệm, flashcard, nghe thanh điệu, typing và tập viết.</p>
   </header>
 
   <main class="layout" id="layout">
@@ -96,6 +96,7 @@
       <p class="stepLabel tabsLabel">③ Học và luyện tập</p>
       <div class="tabs">
         <button class="tab active" data-tab="list">Bài học</button>
+        <button class="tab" data-tab="drill">Bài tập</button>
         <button class="tab" data-tab="input">Nhập pinyin</button>
         <button class="tab" data-tab="choose">Trắc nghiệm</button>
         <button class="tab" data-tab="flash">Flashcard</button>
@@ -112,6 +113,14 @@
         </div>
         <div id="listBody"></div>
         <p class="hint credit">Dữ liệu tách chữ: <a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Make Me a Hanzi</a> (LGPL).</p>
+      </div>
+
+      <div class="tabBody" id="tab-drill">
+        <div class="lessonViewBar">
+          <span class="hint">Bài tập theo dạng đề HSK: nghe chọn câu đáp, chọn từ điền chỗ trống, chọn câu trả lời, đọc đoạn văn phán đoán đúng/sai, sắp xếp câu. Chỉ tính điểm khi đúng ngay lần đầu.</span>
+          <label class="inlineCheck"><input type="checkbox" id="drillPinyin" checked> Pinyin</label>
+        </div>
+        <div id="drillBody"></div>
       </div>
 
       <div class="tabBody" id="tab-input">
@@ -274,9 +283,10 @@
 
   <script src="data.js?v=20261204c"></script>
   <script src="texts.js?v=20261204c"></script>
+  <script src="exercises.js?v=20261213a"></script>
   <script src="radicals-data.js?v=20261204c"></script>
   <script src="hanzi-parts.js?v=20261204c"></script>
-  <script src="common.js?v=20261204c"></script>
-  <script src="vocab.js?v=20261206a"></script>
+  <script src="common.js?v=20261213a"></script>
+  <script src="vocab.js?v=20261213a"></script>
 </body>
 </html>

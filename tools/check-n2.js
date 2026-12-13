@@ -29,7 +29,8 @@ for (const u of N2_UNITS) {
     const no = u.from + i;
     const [kana, kanji] = w;
     const b = book[no - 1];
-    if (b && b[2].trim() !== kana) bad.push(`${no}: reading ${kana} ≠ book ${b[2].trim()} (${b[1]})`);
+    const readings = [b ? b[2].trim() : "", ...(b ? b[2].trim().split("・") : [])];
+    if (b && !readings.includes(kana)) bad.push(`${no}: reading ${kana} ≠ book ${b[2].trim()} (${b[1]})`);
     const senses = Array.isArray(w[2]) ? w[2] : [[w[2], w[5] || [], Array.isArray(w[6]) ? w[6] : w[6] ? [[w[6], w[7]]] : []]];
     for (const [m, colls, exs] of senses) {
       if (!m) bad.push(`${no} ${kana}: empty meaning`);

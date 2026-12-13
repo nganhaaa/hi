@@ -1,6 +1,6 @@
 "use strict";
 
-// Vocabulary trainer for HSK Standard Course 1, lesson by lesson.
+// Lessons, exercises and vocabulary trainers for HSK Standard Course 1–2, lesson by lesson.
 
 // ---------- State & refs ----------
 
@@ -110,7 +110,10 @@ const refs = {
   writeMeaning: $("writeMeaning"),
   writeResult: $("writeResult"),
   writeTally: $("writeTally"),
-  writeHint: $("writeHint")
+  writeHint: $("writeHint"),
+
+  drillBody: $("drillBody"),
+  drillPinyin: $("drillPinyin")
 };
 
 // ---------- Helpers ----------
@@ -305,6 +308,7 @@ function refreshPool() {
     : "Chưa có từ nào. Hãy chọn bài / từ.";
   renderLessonNow(pool);
   renderWordList();
+  renderDrills();
 
   syncWriteChars();
   if (!typing.startedAt) resetTyping(false);
@@ -605,6 +609,338 @@ function renderWordList() {
     section.appendChild(vocab);
     body.appendChild(section);
   });
+}
+
+// ---------- Tab: Bài tập ----------
+
+// Order follows the HSK paper: 听力 → 阅读 → 书写.
+const DRILL_KINDS = [
+  ["l", "听力 · Nghe câu rồi chọn câu đáp thích hợp"],
+  ["c", "选词填空 · Chọn từ điền vào chỗ trống"],
+  ["r", "选择回答 · Chọn câu trả lời phù hợp"],
+  ["j", "判断对错 · Đọc đoạn văn, câu có dấu ★ đúng hay sai?"],
+  ["o", "连词成句 · Sắp xếp các từ thành câu đúng"]
+];
+const GAP = "（　）";
+const drillView = { pinyin: true, key: "" };
+
+// Pinyin for a sentence: longest match against the course words, then single characters.
+const WORD_PINYIN = new Map();
+ALL_WORDS.forEach((w) => {
+  if (!WORD_PINYIN.has(w.hanzi)) WORD_PINYIN.set(w.hanzi, w.display.toLowerCase());
+});
+const MAX_WORD = Math.max(...ALL_WORDS.map((w) => w.chars.length));
+const isHan = (ch) => /\p{Script=Han}/u.test(ch);
+
+function charPinyin(ch) {
+  const entry = charReading.get(ch);
+  if (entry) return entry.pinyin;
+  const part = partInfo(ch);
+  return part ? part[2] : "";
+}
+
+function segmentHanzi(text) {
+  const chars = [...text];
+  const out = [];
+  for (let i = 0; i < chars.length; ) {
+    if (!isHan(chars[i])) {
+      const last = out[out.length - 1];
+      if (last && !last.py) last.text += chars[i];
+      else out.push({ text: chars[i], py: "" });
+      i += 1;
+      continue;
+    }
+    let n = Math.min(MAX_WORD, chars.length - i);
+    for (; n > 1; n -= 1) if (WORD_PINYIN.has(chars.slice(i, i + n).join(""))) break;
+    const word = chars.slice(i, i + n).join("");
+    out.push({ text: word, py: n > 1 ? WORD_PINYIN.get(word) : WORD_PINYIN.get(word) || charPinyin(word) });
+    i += n;
+  }
+  // Print the readings the textbook prints: measure word 个 is ge; 不 before a fourth tone is bú;
+  // 一 before a fourth / neutral tone is yí, before the other tones yì (not in numbers or dates).
+  const firstTone = (seg) => (seg?.py ? syllableTone(seg.py.split(/[\s']/)[0]) : 0);
+  out.forEach((seg) => {
+    if (seg.text === "个") seg.py = "ge";
+  });
+  out.forEach((seg, k) => {
+    const next = out[k + 1];
+    const prev = out[k - 1];
+    if (seg.text === "不" && firstTone(next) === 4) seg.py = "bú";
+    if (seg.text === "一" && next?.py && !/^[月号]/.test(next.text) && !(prev?.py && /[零一二三四五六七八九十第]$/.test(prev.text))) {
+      seg.py = firstTone(next) >= 4 ? "yí" : "yì";
+    }
+  });
+  return out;
+}
+
+// Hanzi with the pinyin of each word on top (hidden with the "Pinyin" switch).
+function pyNodes(text) {
+  return segmentHanzi(text).map((seg) => {
+    if (!seg.py) return document.createTextNode(seg.text);
+    const ruby = el("ruby");
+    ruby.append(seg.text);
+    ruby.appendChild(el("rt", "", seg.py));
+    return ruby;
+  });
+}
+
+function pySpan(text, className = "") {
+  const s = el("span", `hz drillHz ${className}`.trim());
+  s.append(...pyNodes(text));
+  return s;
+}
+
+function gapSentence(text) {
+  const wrap = el("span", "hz drillHz drillQ");
+  const [before, after = null] = text.split(GAP);
+  wrap.append(...pyNodes(before));
+  let slot = null;
+  if (after !== null) {
+    slot = el("span", "gap", "　　");
+    wrap.appendChild(slot);
+    wrap.append(...pyNodes(after));
+  }
+  return { wrap, slot };
+}
+
+function makeScore(total) {
+  const box = el("span", "drillScore");
+  const score = { right: 0, done: 0, total, box };
+  score.update = () => {
+    box.textContent = `Đúng ${score.right}/${total}${score.done === total ? " · Hoàn thành!" : ""}`;
+    box.classList.toggle("finished", score.done === total);
+  };
+  score.update();
+  return score;
+}
+
+function drillNote(vi) {
+  return el("p", "drillNote hidden", vi);
+}
+
+function markDone(li, note, score, missed) {
+  note.classList.remove("hidden");
+  li.classList.add(missed ? "doneLate" : "doneOk");
+  score.done += 1;
+  if (!missed) score.right += 1;
+  score.update();
+}
+
+// Answer buttons shared by the choice kinds; options = [[label node(s), right?], ...].
+function answerButtons(li, options, onRight, className = "drillOpts") {
+  const opts = el("div", className);
+  const st = { missed: false, done: false };
+  options.forEach(([nodes, right, cls]) => {
+    const b = el("button", `optionBtn drillOpt ${cls || ""}`.trim());
+    b.type = "button";
+    b.append(...nodes);
+    b.addEventListener("click", () => {
+      if (st.done) return;
+      if (!right) {
+        st.missed = true;
+        b.classList.add("optionBtnWrong");
+        b.disabled = true;
+        li.classList.add("missed");
+        return;
+      }
+      st.done = true;
+      b.classList.add("optionBtnCorrect");
+      onRight(st.missed, b);
+    });
+    opts.appendChild(b);
+  });
+  return opts;
+}
+
+// 听力 / 选词填空 / 选择回答: one right option among several, shown shuffled.
+function choiceItem(item, score) {
+  const [kind, text, options, vi] = item;
+  const li = el("li", "drillItem");
+  const head = el("div", "drillHead");
+  let slot = null;
+  let reveal = null;
+  if (kind === "l") {
+    const play = el("button", "ghost drillPlay", "🔊 Nghe");
+    play.type = "button";
+    play.addEventListener("click", () => speak(text, play));
+    reveal = pySpan(text, "drillQ hidden");
+    head.append(play, reveal);
+  } else if (kind === "c") {
+    const q = gapSentence(text);
+    slot = q.slot;
+    head.appendChild(q.wrap);
+  } else {
+    head.appendChild(pySpan(text, "drillQ"));
+  }
+  li.appendChild(head);
+  const note = drillNote(vi);
+  const long = options.some((o) => [...o].length > 6);
+  const list = shuffle(options.map((o, i) => [pyNodes(o), i === 0, "hz"]));
+  li.appendChild(
+    answerButtons(li, list, (missed) => {
+      if (slot) slot.replaceChildren(...pyNodes(options[0]));
+      reveal?.classList.remove("hidden");
+      markDone(li, note, score, missed);
+      speak(slot ? text.replace(GAP, options[0]) : `${text}${options[0]}`);
+    }, long ? "drillOpts drillStack" : "drillOpts")
+  );
+  li.appendChild(note);
+  return li;
+}
+
+// 判断对错: a short passage and a ★ statement that is true or false.
+function judgeItem(item, score) {
+  const [, passage, statement, truth, vi] = item;
+  const li = el("li", "drillItem");
+  const head = el("div", "drillHead drillJudge");
+  const play = el("button", "ghost drillPlay", "🔊");
+  play.type = "button";
+  play.setAttribute("aria-label", "Nghe đoạn văn");
+  play.addEventListener("click", () => speak(passage, play));
+  head.append(play, pySpan(passage, "drillQ"));
+  const star = el("p", "drillStar");
+  star.append("★ ", pySpan(statement));
+  li.append(head, star);
+  const note = drillNote(vi);
+  const options = [
+    [[el("span", "hz", "对"), " Đúng"], truth],
+    [[el("span", "hz", "错"), " Sai"], !truth]
+  ];
+  li.appendChild(answerButtons(li, options, (missed) => markDone(li, note, score, missed)));
+  li.appendChild(note);
+  return li;
+}
+
+// 连词成句: tap the words in order to build the sentence.
+function orderItem(item, score) {
+  const [, chunks, vi, alts = []] = item;
+  const accepted = [chunks.join(""), ...alts];
+  const li = el("li", "drillItem");
+  const line = el("div", "orderLine");
+  const bank = el("div", "orderBank");
+  const note = drillNote(vi);
+  const actions = el("div", "orderActions hidden");
+  const retry = el("button", "ghost", "Làm lại");
+  retry.type = "button";
+  const show = el("button", "ghost", "Xem đáp án");
+  show.type = "button";
+  actions.append(retry, show);
+  let missed = false;
+  let done = false;
+  const placed = [];
+  const chips = shuffle(chunks.map((c, i) => ({ c, i })));
+  if (chips.length > 1 && chips.every((x, k) => x.i === k)) chips.push(chips.shift());
+
+  const finish = (right) => {
+    done = true;
+    line.classList.add(right ? "ok" : "shown");
+    actions.classList.add("hidden");
+    markDone(li, note, score, missed || !right);
+    speak(chunks.join(""));
+  };
+  const render = () => {
+    line.replaceChildren(
+      ...(placed.length
+        ? placed.map((x) => {
+            const b = el("button", "chunk placed hz");
+            b.type = "button";
+            b.append(...pyNodes(x.c));
+            b.addEventListener("click", () => {
+              if (done) return;
+              placed.splice(placed.indexOf(x), 1);
+              line.classList.remove("bad");
+              actions.classList.add("hidden");
+              render();
+            });
+            return b;
+          })
+        : [el("span", "orderHint", "Bấm các từ bên dưới theo đúng thứ tự…")])
+    );
+    bank.replaceChildren(
+      ...chips.filter((x) => !placed.includes(x)).map((x) => {
+        const b = el("button", "chunk hz");
+        b.type = "button";
+        b.append(...pyNodes(x.c));
+        b.addEventListener("click", () => {
+          if (done) return;
+          placed.push(x);
+          render();
+          if (placed.length !== chunks.length) return;
+          if (accepted.includes(placed.map((p) => p.c).join(""))) finish(true);
+          else {
+            missed = true;
+            li.classList.add("missed");
+            line.classList.add("bad");
+            actions.classList.remove("hidden");
+          }
+        });
+        return b;
+      })
+    );
+  };
+  retry.addEventListener("click", () => {
+    placed.length = 0;
+    line.classList.remove("bad");
+    actions.classList.add("hidden");
+    render();
+  });
+  show.addEventListener("click", () => {
+    placed.length = 0;
+    chunks.forEach((c) => placed.push(chips.find((x) => x.c === c && !placed.includes(x))));
+    line.classList.remove("bad");
+    render();
+    finish(false);
+  });
+  render();
+  li.append(line, bank, actions, note);
+  return li;
+}
+
+function renderLessonDrills(lesson, open) {
+  const items = lesson.exercises;
+  const part = collapsible(`${lessonLabel(lesson)} — ${items.length} câu`, open);
+  part.classList.add("drillLesson");
+  const score = makeScore(items.length);
+  const reset = el("button", "ghost drillReset", "↺ Làm lại cả bài");
+  reset.type = "button";
+  reset.addEventListener("click", () => part.replaceWith(renderLessonDrills(lesson, true)));
+  const bar = el("div", "drillBar");
+  bar.append(score.box, reset);
+  part.appendChild(bar);
+  let no = 0;
+  DRILL_KINDS.forEach(([kind, title], k) => {
+    const list = items.filter((it) => it[0] === kind);
+    if (!list.length) return;
+    part.appendChild(el("h4", "drillTitle", `${k + 1}. ${title}`));
+    const ol = el("ol", "drillList");
+    ol.start = no + 1;
+    list.forEach((it) =>
+      ol.appendChild(kind === "o" ? orderItem(it, score) : kind === "j" ? judgeItem(it, score) : choiceItem(it, score))
+    );
+    no += list.length;
+    part.appendChild(ol);
+  });
+  return part;
+}
+
+// Lessons whose exercises are shown: the lesson in the bar, the ticked ones, or those of the picked words.
+function drillLessons() {
+  let lessons;
+  if (state.scope === "custom") lessons = ALL_LESSONS.filter((l) => [...state.custom].some((id) => id.startsWith(`${l.id}-`)));
+  else if (state.scope === "multi") lessons = courseLessons().filter((l) => state.lessons.has(l.id));
+  else if (state.lesson === "all") lessons = courseLessons();
+  else lessons = [lessonById.get(state.lesson)].filter(Boolean);
+  return lessons.filter((l) => l.exercises.length);
+}
+
+function renderDrills(force = false) {
+  const lessons = drillLessons();
+  const key = lessons.map((l) => l.id).join(",");
+  refs.drillBody.classList.toggle("hidePy", !drillView.pinyin);
+  if (!force && key === drillView.key) return;
+  drillView.key = key;
+  refs.drillBody.replaceChildren(...lessons.map((l, i) => renderLessonDrills(l, i === 0)));
+  if (!lessons.length) refs.drillBody.textContent = "Bài đang chọn chưa có bài tập.";
 }
 
 // ---------- Tab: Nhập pinyin ----------
@@ -1607,6 +1943,10 @@ function bindEvents() {
   );
   refs.lessonSelect.addEventListener("change", () => setLesson(refs.lessonSelect.value));
   refs.lessonPrev.addEventListener("click", () => stepLesson(-1));
+  refs.drillPinyin.addEventListener("change", (e) => {
+    drillView.pinyin = e.target.checked;
+    renderDrills();
+  });
   $("lvPinyin").addEventListener("change", (e) => {
     lessonView.pinyin = e.target.checked;
     refs.listBody.classList.toggle("hidePinyin", !lessonView.pinyin);

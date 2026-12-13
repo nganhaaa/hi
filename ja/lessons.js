@@ -359,12 +359,31 @@ function renderLessonView() {
 
 // ---------- Tab: Bài tập ----------
 
+// Order follows the JLPT paper: 文字・語彙 → 文法 → 聴解.
 const DRILL_KINDS = [
+  ["k", "漢字読み · Chọn cách đọc đúng của từ gạch chân"],
+  ["h", "表記 · Chọn cách viết bằng chữ Hán của từ gạch chân"],
   ["c", "Chọn từ / cụm từ đúng điền vào chỗ trống"],
+  ["s", "言い換え · Chọn câu có nghĩa gần nhất với câu đã cho"],
   ["o", "Sắp xếp các cụm từ thành câu đúng"],
   ["l", "Nghe câu hỏi rồi chọn câu trả lời thích hợp"]
 ];
 const GAP = "（　）";
+const unbrace = (text) => text.replace(/[{}]/g, "");
+
+// Sentence whose {part} is underlined (JLPT 漢字読み / 表記 / 言い換え questions).
+function markedSpan(text, className = "") {
+  const s = el("span", `jp ${className}`.trim());
+  text.split(/\{([^}]*)\}/).forEach((part, i) => {
+    if (!part) return;
+    if (i % 2) {
+      const mark = el("u", "n2Hl");
+      mark.append(...rubyNodes(part));
+      s.appendChild(mark);
+    } else s.append(...rubyNodes(part));
+  });
+  return s;
+}
 
 // Sentence with its gap rendered as a slot that can later show the answer.
 function gapSentence(text) {
@@ -392,8 +411,10 @@ function makeScore(total) {
 }
 
 // Multiple choice (fill the gap) and listening items share the same answer buttons.
-function choiceItem(item, score, listen) {
-  const [, text, options, vi] = item;
+function choiceItem(item, score) {
+  const [kind, text, options, vi] = item;
+  const listen = kind === "l";
+  const marked = kind === "k" || kind === "h" || kind === "s";
   const li = el("li", "drillItem");
   const head = el("div", "drillHead");
   let slot = null;
@@ -405,13 +426,16 @@ function choiceItem(item, score, listen) {
     reveal = gapSentence(text).wrap;
     reveal.classList.add("hidden");
     head.append(play, reveal);
+  } else if (marked) {
+    head.appendChild(markedSpan(text, "drillQ"));
   } else {
     const q = gapSentence(text);
     slot = q.slot;
     head.appendChild(q.wrap);
   }
   li.appendChild(head);
-  const opts = el("div", "drillOpts");
+  const long = options.some((o) => plainText(o).length > 14);
+  const opts = el("div", long ? "drillOpts n2Stack" : "drillOpts");
   const note = el("p", "drillNote hidden", vi);
   let missed = false;
   let done = false;
@@ -438,7 +462,7 @@ function choiceItem(item, score, listen) {
       score.done += 1;
       if (!missed) score.right += 1;
       score.update();
-      const spoken = slot ? text.replace(GAP, opt) : `${text} ${opt}`;
+      const spoken = marked ? unbrace(text) : slot ? text.replace(GAP, opt) : `${text} ${opt}`;
       speak(spoken);
     });
     opts.appendChild(b);
@@ -552,7 +576,7 @@ function renderLessonDrills(lesson, open) {
     part.appendChild(el("h4", "drillTitle", `${k + 1}. ${title}`));
     const ol = el("ol", "drillList");
     ol.start = no + 1;
-    list.forEach((it) => ol.appendChild(kind === "o" ? orderItem(it, score) : choiceItem(it, score, kind === "l")));
+    list.forEach((it) => ol.appendChild(kind === "o" ? orderItem(it, score) : choiceItem(it, score)));
     no += list.length;
     part.appendChild(ol);
   });

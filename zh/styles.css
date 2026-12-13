@@ -2499,3 +2499,218 @@ summary.wordRow::-webkit-details-marker {
     writing-mode: horizontal-tb;
   }
 }
+
+/* Exercises */
+.drillLesson + .drillLesson {
+  margin-top: 0.8rem;
+}
+
+.drillBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.4rem;
+}
+
+.drillScore {
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.drillScore.finished {
+  color: var(--ok);
+}
+
+.drillTitle {
+  margin: 1rem 0 0.4rem;
+  font-size: 1rem;
+}
+
+.drillList {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding-left: 1.6rem;
+}
+
+.drillItem {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #e6e1da;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.drillItem::marker {
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.drillItem.doneOk {
+  border-color: rgba(29, 143, 77, 0.45);
+  background: #f5fbf7;
+}
+
+.drillItem.doneLate {
+  border-color: #e7c9a6;
+  background: #fffaf2;
+}
+
+.drillHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.drillQ {
+  font-size: 1.15rem;
+  line-height: 2.1;
+}
+
+.gap {
+  display: inline-block;
+  min-width: 3.2em;
+  margin: 0 0.15em;
+  padding: 0 0.3em;
+  border-bottom: 2px solid var(--accent);
+  text-align: center;
+  color: var(--ok);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.drillOpts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.optionBtn.drillOpt {
+  min-height: 40px;
+  padding: 0.35rem 0.9rem;
+  font-size: 1rem;
+  line-height: 1.9;
+}
+
+.drillPlay {
+  min-height: 36px;
+}
+
+.drillNote {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.orderLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 48px;
+  padding: 0.35rem 0.5rem;
+  border: 1px dashed #cfd5cb;
+  border-radius: 10px;
+  background: #fbfbf8;
+}
+
+.orderLine.ok {
+  border-style: solid;
+  border-color: var(--ok);
+  background: #f1faf4;
+}
+
+.orderLine.bad {
+  border-style: solid;
+  border-color: var(--bad);
+  background: #fdf3f2;
+}
+
+.orderLine.shown {
+  border-style: solid;
+  border-color: #e7c9a6;
+}
+
+.orderHint {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.orderBank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
+.chunk {
+  min-height: 38px;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid #d8ddd2;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-family: "Noto Sans SC", sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.9;
+}
+
+.chunk:hover {
+  border-color: var(--accent);
+}
+
+.chunk.placed {
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+
+.orderActions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+
+
+/* HSK exercises */
+.drillHz ruby rt {
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 0.55em;
+  color: var(--muted);
+}
+
+.hidePy .drillHz rt,
+.hidePy .chunk rt,
+.hidePy .optionBtn rt {
+  display: none;
+}
+
+.chunk rt,
+.optionBtn.drillOpt rt {
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 0.55em;
+  color: var(--muted);
+}
+
+.drillOpts.drillStack {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.drillStack .optionBtn.drillOpt {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.drillJudge {
+  align-items: flex-start;
+}
+
+.drillStar {
+  margin: 0.4rem 0 0;
+  font-size: 1.1rem;
+  line-height: 2.1;
+}
+
