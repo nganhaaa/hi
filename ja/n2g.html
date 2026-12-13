@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shinkanzen Master N2 · Ngữ pháp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="course.css?v=20261213a">
+</head>
+<body>
+  <header class="hero">
+    <nav class="langSwitch" aria-label="Chọn ngôn ngữ">
+      <a href="../index.html" class="home" aria-label="Trang chủ">⌂ Trang chủ</a>
+      <a href="index.html" class="active" aria-current="page">日本語 · Tiếng Nhật</a>
+      <a href="../zh/index.html">中文 · Tiếng Trung</a>
+    </nav>
+    <nav class="courseNav" aria-label="Lộ trình">
+      <a href="index.html">Tổng quan</a>
+      <a href="kana.html"><b>1</b> Hiragana &amp; Katakana</a>
+      <a href="lessons.html"><b>2</b> Minna no Nihongo I</a>
+      <a href="n2.html"><b>3</b> Từ vựng N2</a>
+      <a href="n2g.html" class="active" aria-current="page"><b>4</b> Ngữ pháp N2</a>
+    </nav>
+    <p class="eyebrow">新完全マスター文法 N2 · Phần 4</p>
+    <h1>Ngữ pháp N2 theo Shinkanzen Master</h1>
+    <p>Các mẫu ngữ pháp N2 chia theo bài như sách. Mỗi mẫu có nghĩa, cách nối, ghi chú cách dùng, câu ví dụ và mẫu dễ nhầm. Làm bài tập dạng đề JLPT (chọn mẫu đúng, sắp xếp câu ★), rồi luyện trắc nghiệm và flashcard.</p>
+  </header>
+
+  <main class="layout" id="layout">
+    <aside class="panel controls">
+      <div class="controlsHead">
+        <h2 id="controlsTitle">Tuỳ chọn</h2>
+        <button type="button" id="controlsToggle" class="ghost controlsToggle" aria-expanded="true" aria-controls="controlsBody">Thu gọn</button>
+      </div>
+      <div id="controlsBody">
+      <section>
+        <h3>Phạm vi luyện tập</h3>
+        <label><input type="radio" name="scope" value="lesson" checked> Bài đang chọn ở trên</label>
+        <label><input type="radio" name="scope" value="upto"> Từ bài 1 đến bài đang chọn</label>
+      </section>
+      <section>
+        <h3>Hiển thị</h3>
+        <label><input type="checkbox" id="toggleFurigana" checked> Furigana trên chữ Hán</label>
+        <label><input type="checkbox" id="toggleMeaning" checked> Nghĩa tiếng Việt</label>
+        <label><input type="checkbox" id="toggleConn" checked> Cách nối (接続)</label>
+        <label><input type="checkbox" id="toggleEx" checked> Câu ví dụ</label>
+      </section>
+      <section>
+        <h3>Tổng hợp</h3>
+        <p id="poolStats">Đang tải dữ liệu...</p>
+      </section>
+      </div>
+    </aside>
+
+    <section class="panel trainer">
+      <div class="studyBar">
+        <div class="studyStep">
+          <span class="stepLabel">① Chọn bài</span>
+          <div class="lessonNav">
+            <button type="button" id="lessonPrev" class="ghost" aria-label="Bài trước">◀</button>
+            <select id="lessonSelect" aria-label="Chọn bài"></select>
+            <button type="button" id="lessonNext" class="ghost" aria-label="Bài sau">▶</button>
+          </div>
+        </div>
+        <p id="lessonNow" class="lessonNow"></p>
+      </div>
+      <p class="stepLabel tabsLabel">② Học và luyện tập</p>
+      <div class="tabs">
+        <button class="tab active" data-tab="list">Ngữ pháp</button>
+        <button class="tab" data-tab="drill">Bài tập</button>
+        <button class="tab" data-tab="choose">Trắc nghiệm</button>
+        <button class="tab" data-tab="flash">Flashcard</button>
+      </div>
+
+      <div class="tabBody active" id="tab-list">
+        <div class="lessonViewBar">
+          <span class="hint">Bấm vào mẫu hoặc câu ví dụ để nghe. Tắt "Nghĩa" để tự kiểm tra.</span>
+          <label class="inlineCheck"><input type="checkbox" id="lvMeaning" checked> Nghĩa tiếng Việt</label>
+        </div>
+        <div id="listBody"></div>
+      </div>
+
+      <div class="tabBody" id="tab-drill">
+        <div class="lessonViewBar">
+          <span class="hint">Hai dạng câu hỏi ngữ pháp của JLPT: chọn mẫu đúng điền vào chỗ trống, và sắp xếp các cụm thành câu đúng (câu hỏi ★). Chỉ tính điểm khi đúng ngay lần đầu.</span>
+        </div>
+        <div id="drillBody"></div>
+      </div>
+
+      <div class="tabBody" id="tab-choose">
+        <div class="row">
+          <label>Kiểu câu hỏi
+            <select id="chooseMode">
+              <option value="ex2p">Câu ví dụ có chỗ trống → chọn mẫu</option>
+              <option value="p2m">Mẫu ngữ pháp → nghĩa</option>
+              <option value="m2p">Nghĩa → mẫu ngữ pháp</option>
+            </select>
+          </label>
+          <button id="chooseNextBtn" class="ghost">Câu mới</button>
+        </div>
+        <div class="choosePromptWrap promptWrap">
+          <span id="choosePrompt" class="choosePrompt">...</span>
+          <span id="chooseStreak" class="streak" title="Số câu đúng liên tiếp (đúng ngay lần đầu)">🔥 <strong id="chooseStreakCount">0</strong></span>
+        </div>
+        <p id="chooseHint" class="meaningHint"></p>
+        <div id="chooseOptions" class="optionGrid"></div>
+        <p id="chooseFeedback" class="feedback"></p>
+      </div>
+
+      <div class="tabBody" id="tab-flash">
+        <div class="row">
+          <label>Mặt trước
+            <select id="flashFront">
+              <option value="pattern">Mẫu ngữ pháp</option>
+              <option value="meaning">Nghĩa tiếng Việt</option>
+            </select>
+          </label>
+          <button id="flashNextBtn" class="ghost">Thẻ tiếp theo</button>
+        </div>
+        <button id="flashCard" class="flashCard" type="button">
+          <span id="flashFrontFace">...</span>
+          <span id="flashBackFace" class="flashBack hidden"></span>
+        </button>
+        <div class="flashActions">
+          <button type="button" id="flashSpeak" class="ghost">🔊 Nghe câu ví dụ</button>
+        </div>
+        <p class="hint">Bấm vào thẻ để lật. Mặt sau có cách nối và câu ví dụ.</p>
+      </div>
+    </section>
+  </main>
+
+  <p class="hint pageNote">Bài và số mẫu mỗi bài theo phần 1 (文の文法1) của sách Shinkanzen Master N2 Ngữ pháp. Bài 1–2 đã đối chiếu với nguồn; các bài còn lại dựng theo trí nhớ, có thể chưa khớp hoàn toàn với sách. Giải thích, câu ví dụ và bài tập do app tự soạn.</p>
+
+  <script src="n2g-data.js?v=20261213a"></script>
+  <script src="n2g-exercises.js?v=20261213a"></script>
+  <script src="common.js?v=20261206c"></script>
+  <script src="n2g.js?v=20261213a"></script>
+</body>
+</html>

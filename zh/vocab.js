@@ -613,13 +613,17 @@ function renderWordList() {
 
 // ---------- Tab: Bài tập ----------
 
-// Order follows the HSK paper: 听力 → 阅读 → 书写.
+// Section order on screen: vocabulary → listening → reading / grammar → word order.
 const DRILL_KINDS = [
-  ["l", "听力 · Nghe câu rồi chọn câu đáp thích hợp"],
-  ["c", "选词填空 · Chọn từ điền vào chỗ trống"],
-  ["r", "选择回答 · Chọn câu trả lời phù hợp"],
-  ["j", "判断对错 · Đọc đoạn văn, câu có dấu ★ đúng hay sai?"],
-  ["o", "连词成句 · Sắp xếp các từ thành câu đúng"]
+  ["m", "Nối từ với nghĩa"],
+  ["l", "Nghe rồi chọn câu đáp thích hợp"],
+  ["c", "Chọn từ điền vào chỗ trống"],
+  ["r", "Chọn câu trả lời phù hợp"],
+  ["q", "Đọc câu trả lời, chọn câu hỏi phù hợp"],
+  ["t", "Chọn câu tiếng Trung đúng với câu tiếng Việt"],
+  ["e", "Chọn câu đúng ngữ pháp"],
+  ["j", "Đọc rồi phán đoán đúng / sai"],
+  ["o", "Sắp xếp các từ thành câu"]
 ];
 const GAP = "（　）";
 const drillView = { pinyin: true, key: "" };
@@ -754,12 +758,20 @@ function answerButtons(li, options, onRight, className = "drillOpts") {
 
 // 听力 / 选词填空 / 选择回答: one right option among several, shown shuffled.
 function choiceItem(item, score) {
-  const [kind, text, options, vi] = item;
+  const [kind] = item;
+  // "e" items have no prompt: [kind, options, note].
+  const [text, options, vi] = kind === "e" ? ["", item[1], item[2]] : item.slice(1);
   const li = el("li", "drillItem");
   const head = el("div", "drillHead");
   let slot = null;
   let reveal = null;
-  if (kind === "l") {
+  if (kind === "t") {
+    head.appendChild(el("span", "drillVi", text));
+  } else if (kind === "q") {
+    head.append(el("span", "drillTag", "Đáp:"), pySpan(text, "drillQ"));
+  } else if (kind === "e") {
+    head.appendChild(el("span", "drillTag", "Câu nào đúng?"));
+  } else if (kind === "l") {
     const play = el("button", "ghost drillPlay", "🔊 Nghe");
     play.type = "button";
     play.addEventListener("click", () => speak(text, play));
@@ -781,7 +793,7 @@ function choiceItem(item, score) {
       if (slot) slot.replaceChildren(...pyNodes(options[0]));
       reveal?.classList.remove("hidden");
       markDone(li, note, score, missed);
-      speak(slot ? text.replace(GAP, options[0]) : `${text}${options[0]}`);
+      speak(slot ? text.replace(GAP, options[0]) : kind === "l" || kind === "r" ? `${text}${options[0]}` : kind === "q" ? `${options[0]}${text}` : options[0]);
     }, long ? "drillOpts drillStack" : "drillOpts")
   );
   li.appendChild(note);
@@ -896,8 +908,75 @@ function orderItem(item, score) {
   return li;
 }
 
+// Every word of the lesson, in groups of about five, to match with its meaning.
+function matchItems(lesson) {
+  const words = ALL_WORDS.filter((w) => w.lesson === lesson.id);
+  const groups = Math.max(1, Math.round(words.length / 5));
+  return Array.from({ length: groups }, (_, g) => ["m", words.filter((_, i) => i % groups === g)]);
+}
+
+function matchItem(item, score) {
+  const [, words] = item;
+  const li = el("li", "drillItem");
+  const grid = el("div", "matchGrid");
+  const left = el("div", "matchCol");
+  const right = el("div", "matchCol");
+  grid.append(left, right);
+  let missed = false;
+  let picked = null;
+  let left_ = words.length;
+  const meaningOf = (b) => b.dataset.meaning;
+  const pick = (b) => {
+    if (b.disabled) return;
+    if (!picked || picked.parentNode === b.parentNode) {
+      if (picked) picked.classList.remove("picked");
+      picked = picked === b ? null : b;
+      b.classList.toggle("picked", picked === b);
+      if (picked?.dataset.hanzi) speak(picked.dataset.hanzi);
+      return;
+    }
+    const [h, m] = picked.parentNode === left ? [picked, b] : [b, picked];
+    picked.classList.remove("picked");
+    picked = null;
+    if (meaningOf(h) === meaningOf(m)) {
+      [h, m].forEach((x) => {
+        x.disabled = true;
+        x.classList.add("optionBtnCorrect");
+      });
+      left_ -= 1;
+      if (!left_) markDone(li, el("span"), score, missed);
+    } else {
+      missed = true;
+      li.classList.add("missed");
+      [h, m].forEach((x) => {
+        x.classList.add("optionBtnWrong");
+        setTimeout(() => x.classList.remove("optionBtnWrong"), 600);
+      });
+    }
+  };
+  shuffle(words).forEach((w) => {
+    const b = el("button", "optionBtn drillOpt matchHz hz");
+    b.type = "button";
+    b.dataset.meaning = w.meaning;
+    b.dataset.hanzi = w.hanzi;
+    b.append(w.hanzi);
+    b.appendChild(el("small", "matchPy", w.display));
+    b.addEventListener("click", () => pick(b));
+    left.appendChild(b);
+  });
+  shuffle(words).forEach((w) => {
+    const b = el("button", "optionBtn drillOpt matchVi", w.meaning);
+    b.type = "button";
+    b.dataset.meaning = w.meaning;
+    b.addEventListener("click", () => pick(b));
+    right.appendChild(b);
+  });
+  li.append(el("p", "hint", "Bấm một từ rồi bấm nghĩa của nó."), grid);
+  return li;
+}
+
 function renderLessonDrills(lesson, open) {
-  const items = lesson.exercises;
+  const items = [...matchItems(lesson), ...lesson.exercises];
   const part = collapsible(`${lessonLabel(lesson)} — ${items.length} câu`, open);
   part.classList.add("drillLesson");
   const score = makeScore(items.length);
@@ -915,7 +994,9 @@ function renderLessonDrills(lesson, open) {
     const ol = el("ol", "drillList");
     ol.start = no + 1;
     list.forEach((it) =>
-      ol.appendChild(kind === "o" ? orderItem(it, score) : kind === "j" ? judgeItem(it, score) : choiceItem(it, score))
+      ol.appendChild(
+        kind === "o" ? orderItem(it, score) : kind === "j" ? judgeItem(it, score) : kind === "m" ? matchItem(it, score) : choiceItem(it, score)
+      )
     );
     no += list.length;
     part.appendChild(ol);
@@ -930,7 +1011,7 @@ function drillLessons() {
   else if (state.scope === "multi") lessons = courseLessons().filter((l) => state.lessons.has(l.id));
   else if (state.lesson === "all") lessons = courseLessons();
   else lessons = [lessonById.get(state.lesson)].filter(Boolean);
-  return lessons.filter((l) => l.exercises.length);
+  return lessons;
 }
 
 function renderDrills(force = false) {
@@ -940,7 +1021,7 @@ function renderDrills(force = false) {
   if (!force && key === drillView.key) return;
   drillView.key = key;
   refs.drillBody.replaceChildren(...lessons.map((l, i) => renderLessonDrills(l, i === 0)));
-  if (!lessons.length) refs.drillBody.textContent = "Bài đang chọn chưa có bài tập.";
+  if (!lessons.length) refs.drillBody.textContent = "Chưa chọn bài nào.";
 }
 
 // ---------- Tab: Nhập pinyin ----------

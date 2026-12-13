@@ -31,7 +31,7 @@ serve.py              Server dev không cache
 tools/
   build-hanzi-parts.js  Tạo lại zh/hanzi-parts.js + kiểm tra pinyin bài khoá (xem §5.6)
   check-n2.js           Kiểm tra dữ liệu N2 so với mục lục sách (xem §4.3)
-  check-zh-exercises.js Kiểm tra bài tập HSK: dạng câu, chữ ngoài từ vựng, chữ chưa học (xem §5.8)
+  check-zh-exercises.js Kiểm tra bài tập tiếng Trung: dạng câu, chữ ngoài từ vựng, từ chưa luyện, chữ chưa học (xem §5.8)
   mimikara-n2-wordlist.txt  Mục lục 1160 từ Mimikara N2 (số | từ | cách đọc)
   n2-legacy-*.js        Dữ liệu N2 cũ (360 từ soạn theo trí nhớ), không trang nào nạp
 ja/                   Khoá tiếng Nhật
@@ -56,7 +56,7 @@ zh/                   Khoá tiếng Trung (nhiều trang, dùng chung CSS + JS)
   common.js           Code dùng chung: pinyin, phát âm, helper, ALL_WORDS/ALL_CHARS
   data.js             Dữ liệu giáo trình: bài, từ, ngữ pháp, mẫu câu, dữ liệu bảng pinyin
   texts.js            Bài khoá (hội thoại) cho từng bài
-  exercises.js        Bài tập từng bài theo dạng đề HSK 1/2 (HSK_EXERCISES)
+  exercises.js        Bài tập từng bài, luyện đủ từ và ngữ pháp của bài (HSK_EXERCISES)
   radicals-data.js    Bộ thủ: 47 bộ thường gặp (chi tiết) + 214 bộ Khang Hy
   hanzi-parts.js      Dữ liệu tách chữ (IDS) cho mọi chữ trong từ vựng (do script sinh ra)
   styles.css          CSS chung cho mọi trang zh/
@@ -259,7 +259,7 @@ Một trang, toàn bộ logic nằm trong `ja/app.js`. (Trước đây là `ja/i
     - **Ngữ pháp & mẫu câu.**
     - **Từ vựng:** mỗi từ là một `<details class="wordItem">`. Bấm vào từ sẽ mở phần tách bộ thủ/thành phần của từng chữ (`renderCharBreakdown`).
     - Có hai ô bật/tắt Pinyin và Nghĩa.
-  - **Bài tập:** bài tập của các bài đang chọn theo dạng đề HSK (xem §5.8). Pinyin hiện trên từng từ (bật/tắt bằng ô Pinyin, class `hidePy`). Chỉ render lại khi tập bài thay đổi, để không mất tiến độ khi đổi bộ lọc.
+  - **Bài tập:** bài tập của các bài đang chọn (xem §5.8). Pinyin hiện trên từng từ (bật/tắt bằng ô Pinyin, class `hidePy`). Chỉ render lại khi tập bài thay đổi, để không mất tiến độ khi đổi bộ lọc.
   - **Nhập pinyin:** nhìn chữ hoặc nghe; có streak; báo riêng khi chỉ sai thanh.
   - **Trắc nghiệm:** 4 chế độ: `hanzi2meaning`, `meaning2hanzi`, `pinyin2hanzi`, `audio2hanzi`. Chỉ `hanzi2meaning` hiện đáp án là nghĩa, ba chế độ còn lại hiện chữ Hán. Đáp án nhiễu không được trùng chữ, trùng nghĩa hay trùng pinyin không dấu (ví dụ 他/她). Streak chỉ tính khi đúng ngay lần đầu.
   - **Flashcard.**
@@ -286,16 +286,21 @@ Một trang, toàn bộ logic nằm trong `ja/app.js`. (Trước đây là `ja/i
 - Dạng dữ liệu: `LESSON_TEXTS[lessonId] = [[tiêu đề tiếng Việt, [[người nói "A"|"B", chữ Hán, pinyin, tiếng Việt], …]], …]`. Pinyin của câu viết liền theo từ (`Nǐ jiào shénme míngzi?`).
 - Bài khoá **do app tự soạn** theo chủ đề, ngữ pháp và từ vựng của từng bài. **Không chép nguyên văn sách**, vì sách có bản quyền. Khi thêm bài khoá, giữ nguyên nguyên tắc này và cố gắng chỉ dùng từ đã học đến bài đó.
 
-### 5.8 Bài tập HSK (`exercises.js`)
+### 5.8 Bài tập (`exercises.js`)
 
-- `HSK_EXERCISES[lessonId]`, khoảng 12 câu mỗi bài (bài số đếm `num` 5 câu), cả hai giáo trình 354 câu. `common.js` gắn vào `lesson.exercises`. Phương án đầu tiên là đáp án đúng.
-  - `["l", câu đọc bằng TTS, [câu đáp đúng, sai…], nghĩa]`: 听力.
-  - `["c", câu có （　）, [từ đúng, sai…], nghĩa]`: 选词填空.
-  - `["r", câu hỏi, [câu trả lời đúng, sai…], nghĩa]`: 选择回答.
-  - `["j", đoạn văn, câu ★, true|false, nghĩa]`: 判断对错.
-  - `["o", [các cụm theo thứ tự], nghĩa, [thứ tự khác cũng đúng]?]`: 连词成句. Tiếng Trung hay đảo được trạng ngữ thời gian / chủ ngữ, nên hoặc gộp cụm để chỉ còn một thứ tự, hoặc liệt kê các thứ tự khác vào phần tử thứ 4.
+- `HSK_EXERCISES[lessonId]`, khoảng 22–25 câu mỗi bài (bài số đếm `num` 10 câu), cả hai giáo trình 695 câu. `common.js` gắn vào `lesson.exercises`. Không bắt buộc theo dạng đề HSK; mục tiêu là luyện **đủ mọi từ và mọi điểm ngữ pháp** của bài. Phương án đầu tiên là đáp án đúng.
+  - `["l", câu đọc bằng TTS, [câu đáp đúng, sai…], nghĩa]`: nghe rồi chọn câu đáp.
+  - `["c", câu có （　）, [từ đúng, sai…], nghĩa]`: điền chỗ trống.
+  - `["r", câu hỏi, [câu trả lời đúng, sai…], nghĩa]`: chọn câu trả lời.
+  - `["q", câu trả lời, [câu hỏi đúng, sai…], nghĩa]`: chọn câu hỏi phù hợp.
+  - `["t", câu tiếng Việt, [câu tiếng Trung đúng, sai…], giải thích ngữ pháp]`: dịch Việt → Trung; phương án sai thường sai trật tự từ.
+  - `["e", [câu đúng, câu sai…], giải thích ngữ pháp]`: chọn câu đúng ngữ pháp.
+  - `["j", đoạn văn, câu ★, true|false, nghĩa]`: đúng / sai.
+  - `["o", [các cụm theo thứ tự], nghĩa, [thứ tự khác cũng đúng]?]`: sắp xếp câu. Tiếng Trung hay đảo được trạng ngữ thời gian / chủ ngữ, nên hoặc gộp cụm để chỉ còn một thứ tự, hoặc liệt kê các thứ tự khác vào phần tử thứ 4.
+  - Mỗi điểm ngữ pháp của bài có ít nhất một câu `t` và một câu `e`.
+- Trang tự thêm phần **Nối từ với nghĩa** (`matchItems`): mọi từ của bài, chia nhóm khoảng 5 từ. Không cần soạn dữ liệu.
 - **Chỉ dùng chữ có trong từ vựng giáo trình**, vì pinyin được sinh tự động: `segmentHanzi` tách từ theo từ dài nhất trong `ALL_WORDS`, chữ lẻ lấy từ `ALL_CHARS` rồi `HANZI_PARTS`. Có áp biến điệu như sách in: 个 → ge, 不 + thanh 4 → bú, 一 → yí/yì (trừ trong số đếm, ngày tháng).
-- Cố gắng chỉ dùng chữ đã học đến bài đó. Sửa xong thì chạy `node tools/check-zh-exercises.js` (lỗi = chữ ngoài từ vựng / sai dạng; cảnh báo = chữ của bài sau).
+- Cố gắng chỉ dùng chữ đã học đến bài đó. Sửa xong thì chạy `node tools/check-zh-exercises.js`. Lỗi: sai dạng, chữ ngoài từ vựng, **từ của bài chưa xuất hiện trong câu nào**. Cảnh báo: chữ của bài sau.
 - Tự soạn, không chép sách hay đề thi thật.
 
 ## 6. Độ tin cậy của nội dung (đọc trước khi sửa dữ liệu)

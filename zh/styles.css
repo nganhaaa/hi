@@ -2714,3 +2714,54 @@ summary.wordRow::-webkit-details-marker {
   line-height: 2.1;
 }
 
+
+.drillVi {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.drillTag {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.matchGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+.matchCol {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+}
+
+.optionBtn.matchHz {
+  flex-direction: column;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.matchPy {
+  color: var(--muted);
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 0.72rem;
+}
+
+.hidePy .matchPy {
+  display: none;
+}
+
+.optionBtn.matchVi {
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+.optionBtn.picked {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
