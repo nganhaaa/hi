@@ -17,6 +17,8 @@
       --ja-soft: #ffe3d8;
       --zh: #c8372d;
       --zh-soft: #fbd5cf;
+      --fr: #2b5cc8;
+      --fr-soft: #dce5fa;
     }
 
     * {
@@ -34,7 +36,7 @@
     }
 
     main {
-      width: min(1000px, calc(100% - 2rem));
+      width: min(1180px, calc(100% - 2rem));
       margin: 0 auto;
       padding: 3rem 0 2.5rem;
     }
@@ -62,7 +64,7 @@
 
     .cards {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 1.2rem;
     }
 
@@ -87,6 +89,11 @@
     .card.zh {
       --c: var(--zh);
       --soft: var(--zh-soft);
+    }
+
+    .card.fr {
+      --c: var(--fr);
+      --soft: var(--fr-soft);
     }
 
     .card:hover,
@@ -120,6 +127,10 @@
 
     .zh .glyphs span {
       font-family: "Noto Sans SC", sans-serif;
+    }
+
+    .fr .glyphs span {
+      font-weight: 700;
     }
 
     .card h2 {
@@ -187,6 +198,12 @@
       font-size: 0.88rem;
     }
 
+    @media (max-width: 1000px) {
+      .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
     @media (max-width: 760px) {
       main {
         padding-top: 2rem;
@@ -208,15 +225,15 @@
   <main>
     <p class="eyebrow">Language Lab</p>
     <h1>Hôm nay học gì?</h1>
-    <p class="lead">Hai phòng luyện tập riêng biệt cho tiếng Nhật và tiếng Trung. Mỗi bên có bộ lọc, tiến độ và kỷ lục riêng. Bạn có thể mở cả hai trong hai tab cùng lúc.</p>
+    <p class="lead">Ba phòng luyện tập riêng biệt cho tiếng Nhật, tiếng Trung và tiếng Pháp. Mỗi bên có bộ lọc, tiến độ và kỷ lục riêng. Bạn có thể mở nhiều bên trong các tab khác nhau cùng lúc.</p>
 
     <div class="cards">
       <a class="card ja" href="ja/index.html">
         <div class="glyphs" aria-hidden="true"><span>あ</span><span>ア</span><span>ん</span></div>
-        <h2>Tiếng Nhật<small>Kana · Minna no Nihongo I · Từ vựng N2</small></h2>
-        <p>Học theo lộ trình: Hiragana &amp; Katakana (nhập romaji, flashcard, tập viết có chấm điểm) → 25 bài Minna no Nihongo I với bài khoá, ngữ pháp, từ vựng và bài tập → từ vựng N2 theo Mimikara Oboeru.</p>
+        <h2>Tiếng Nhật<small>Kana · Minna no Nihongo I · Từ vựng & ngữ pháp N2</small></h2>
+        <p>Học theo lộ trình: Hiragana &amp; Katakana (nhập romaji, flashcard, tập viết có chấm điểm) → 25 bài Minna no Nihongo I với bài khoá, ngữ pháp, từ vựng và bài tập → từ vựng N2 theo Mimikara Oboeru → ngữ pháp N2 theo Shinkanzen Master.</p>
         <ul class="tags">
-          <li>1 · Hiragana &amp; Katakana</li><li>2 · Minna no Nihongo I</li><li>3 · Từ vựng N2</li><li>Bài tập</li><li>Chia động từ</li><li>Tập viết</li>
+          <li>1 · Hiragana &amp; Katakana</li><li>2 · Minna no Nihongo I</li><li>3 · Từ vựng N2</li><li>4 · Ngữ pháp N2</li><li>Bài tập</li><li>Chia động từ</li><li>Tập viết</li>
         </ul>
         <div class="foot">
           <span class="best" id="bestJa"></span>
@@ -233,6 +250,19 @@
         </ul>
         <div class="foot">
           <span class="best" id="bestZh"></span>
+          <span class="go">Vào học →</span>
+        </div>
+      </a>
+
+      <a class="card fr" href="fr/index.html">
+        <div class="glyphs" aria-hidden="true"><span>é</span><span>ç</span><span>œ</span></div>
+        <h2>Tiếng Pháp<small>Phát âm &amp; luyện đọc từ con số 0</small></h2>
+        <p>Học theo lộ trình: bảng chữ cái &amp; dấu → ghép vần, bảng âm và quy tắc đọc (chữ câm, âm mũi, nối âm) → luyện đọc từ và câu thông dụng có phiên âm IPA.</p>
+        <ul class="tags">
+          <li>1 · Chữ cái &amp; dấu</li><li>2 · Ghép vần &amp; quy tắc</li><li>3 · Luyện đọc</li><li>Nghe phân biệt</li><li>Chữ câm</li><li>Nghe &amp; gõ</li>
+        </ul>
+        <div class="foot">
+          <span class="best">3 phần · bắt đầu từ chữ cái</span>
           <span class="go">Vào học →</span>
         </div>
       </a>

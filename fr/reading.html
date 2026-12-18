@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luyện đọc tiếng Pháp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261216d">
+</head>
+<body>
+  <header class="hero">
+    <nav class="langSwitch" aria-label="Chọn ngôn ngữ">
+      <a href="../index.html" class="home" aria-label="Trang chủ">⌂ Trang chủ</a>
+      <a href="../ja/index.html">日本語 · Tiếng Nhật</a>
+      <a href="../zh/index.html">中文 · Tiếng Trung</a>
+      <a href="index.html" class="active" aria-current="page">Français · Tiếng Pháp</a>
+    </nav>
+    <nav class="courseNav" aria-label="Lộ trình">
+      <a href="index.html">Tổng quan</a>
+      <a href="alphabet.html"><b>1</b> Bảng chữ cái &amp; dấu</a>
+      <a href="phonics.html"><b>2</b> Ghép vần &amp; quy tắc đọc</a>
+      <a href="reading.html" class="active" aria-current="page"><b>3</b> Luyện đọc</a>
+    </nav>
+    <p class="eyebrow">Tiếng Pháp · Phần 3</p>
+    <h1>Luyện đọc</h1>
+    <p>Áp dụng quy tắc đọc vào từ và câu thông dụng. Hãy tự đọc trước, rồi bật phiên âm hoặc bấm nghe để so. Dấu ‿ trong câu là chỗ nối âm.</p>
+    <p id="speechWarning" class="hint hidden">⚠️ Trình duyệt này không có giọng đọc tiếng Pháp, nên các bài nghe sẽ không phát âm được.</p>
+  </header>
+
+  <main class="layout single">
+    <section class="panel trainer">
+      <div class="readBar">
+        <label>Chủ đề
+          <select id="theme"></select>
+        </label>
+        <label class="inlineCheck"><input type="checkbox" id="showIpa" checked> Phiên âm IPA</label>
+        <label class="inlineCheck"><input type="checkbox" id="showMeaning" checked> Nghĩa</label>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="words">Từ vựng</button>
+        <button class="tab" data-tab="sentences">Câu</button>
+        <button class="tab" data-tab="quiz">Trắc nghiệm</button>
+        <button class="tab" data-tab="dictation">Nghe &amp; gõ</button>
+        <button class="tab" data-tab="flash">Flashcard</button>
+      </div>
+
+      <div class="tabBody active" id="tab-words">
+        <p class="hint">Tắt phiên âm, tự đọc từng từ theo quy tắc ở Phần 2, rồi bấm vào từ để nghe kiểm tra.</p>
+        <div id="wordList"></div>
+      </div>
+
+      <div class="tabBody" id="tab-sentences">
+        <p class="hint">Bấm từng câu để nghe, hoặc "▶ Nghe cả đoạn". Chủ đề ở trên chỉ áp dụng cho từ vựng; tab này hiện tất cả câu.</p>
+        <div id="sentenceList"></div>
+      </div>
+
+      <div class="tabBody" id="tab-quiz">
+        <div class="row">
+          <label>Kiểu bài
+            <select id="quizMode">
+              <option value="read">Nhìn chữ → chọn cách đọc (IPA)</option>
+              <option value="listen">Nghe → chọn từ</option>
+              <option value="meaning">Nhìn chữ → chọn nghĩa</option>
+            </select>
+          </label>
+          <button id="quizNext" class="ghost">Câu mới</button>
+        </div>
+        <div class="toneStage column">
+          <button type="button" id="quizPlay" class="tonePlay hidden" title="Nghe lại (Space)">🔊</button>
+          <div id="quizPrompt" class="readWord">…</div>
+          <span id="quizStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="quizStreakCount">0</strong></span>
+        </div>
+        <div id="quizOptions" class="optionGrid four"></div>
+        <p id="quizFeedback" class="feedback"></p>
+        <p class="hint">Phím 1–4 để chọn.</p>
+      </div>
+
+      <div class="tabBody" id="tab-dictation">
+        <div class="row">
+          <label>Nội dung
+            <select id="dictMode">
+              <option value="word">Từ (theo chủ đề)</option>
+              <option value="sentence">Câu ngắn</option>
+            </select>
+          </label>
+          <button id="dictNext" class="ghost">Câu mới</button>
+        </div>
+        <div class="toneStage">
+          <button type="button" id="dictPlay" class="tonePlay" title="Nghe lại">🔊</button>
+          <span id="dictHint" class="pairAsk">Nghe và gõ lại</span>
+          <span id="dictStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="dictStreakCount">0</strong></span>
+        </div>
+        <form id="dictForm" class="row">
+          <input id="dictAnswer" placeholder="Gõ điều bạn nghe được" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <div class="inputActions">
+            <button type="submit">Kiểm tra</button>
+            <button type="button" id="dictReveal" class="ghost">Ra đáp án</button>
+          </div>
+        </form>
+        <div id="dictKeys"></div>
+        <label class="inlineCheck spaced"><input type="checkbox" id="dictStrict" checked> Bắt buộc đúng dấu</label>
+        <p id="dictFeedback" class="feedback"></p>
+        <p class="hint">Không cần gõ dấu câu (. , ? !) và không phân biệt chữ hoa.</p>
+      </div>
+
+      <div class="tabBody" id="tab-flash">
+        <div class="row">
+          <label>Mặt trước
+            <select id="flashFront">
+              <option value="word">Chữ (tự đọc rồi lật)</option>
+              <option value="audio">Nghe (đoán từ)</option>
+            </select>
+          </label>
+          <button id="flashNextBtn" class="ghost">Thẻ tiếp theo</button>
+        </div>
+        <button id="flashCard" class="flashCard" type="button">
+          <span id="flashFrontFace">…</span>
+          <span id="flashBackFace" class="hidden"></span>
+        </button>
+        <div class="flashActions">
+          <button type="button" id="flashSpeak" class="ghost">🔊 Nghe phát âm</button>
+        </div>
+        <p class="hint">Bấm vào thẻ để lật. Phím Space lật thẻ, → sang thẻ tiếp.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="words.js?v=20261216d"></script>
+  <script src="common.js?v=20261216d"></script>
+  <script src="reading.js?v=20261216d"></script>
+</body>
+</html>

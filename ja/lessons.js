@@ -366,7 +366,8 @@ const DRILL_KINDS = [
   ["c", "Chọn từ / cụm từ đúng điền vào chỗ trống"],
   ["s", "言い換え · Chọn câu có nghĩa gần nhất với câu đã cho"],
   ["o", "Sắp xếp các cụm từ thành câu đúng"],
-  ["l", "Nghe câu hỏi rồi chọn câu trả lời thích hợp"]
+  ["l", "Nghe câu hỏi rồi chọn câu trả lời thích hợp"],
+  ["x", "発話表現 · Tình huống: bạn sẽ nói gì?"]
 ];
 const GAP = "（　）";
 const unbrace = (text) => text.replace(/[{}]/g, "");
@@ -428,13 +429,16 @@ function choiceItem(item, score) {
     head.append(play, reveal);
   } else if (marked) {
     head.appendChild(markedSpan(text, "drillQ"));
+  } else if (kind === "x") {
+    // The situation is Vietnamese; only the options are Japanese.
+    head.append(el("span", "drillTag", "Tình huống:"), el("span", "drillVi", text));
   } else {
     const q = gapSentence(text);
     slot = q.slot;
     head.appendChild(q.wrap);
   }
   li.appendChild(head);
-  const long = listen || options.some((o) => plainText(o).length > 14);
+  const long = listen || kind === "x" || options.some((o) => plainText(o).length > 14);
   const opts = el("div", long ? "drillOpts n2Stack" : "drillOpts");
   const note = el("p", "drillNote hidden", vi);
   let missed = false;
@@ -473,7 +477,7 @@ function choiceItem(item, score) {
       score.done += 1;
       if (!missed) score.right += 1;
       score.update();
-      const spoken = marked ? unbrace(text) : slot ? text.replace(GAP, opt) : `${text} ${opt}`;
+      const spoken = marked ? unbrace(text) : kind === "x" ? opt : slot ? text.replace(GAP, opt) : `${text} ${opt}`;
       speak(spoken);
     });
     opts.appendChild(row);

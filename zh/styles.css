@@ -2791,3 +2791,11 @@ summary.wordRow::-webkit-details-marker {
 .drillItem:not(.revealed) .listenText {
   display: none;
 }
+
+/* Đúng / sai without subtitles: hear the passage, read it once answered. */
+.hideJudge .drillItem:not(.revealed) .judgeText {
+  display: none;
+}
+.hideJudge .drillItem:not(.revealed) .drillJudge .drillPlay::after {
+  content: " Nghe đoạn văn";
+}

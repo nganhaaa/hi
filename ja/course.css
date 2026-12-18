@@ -1196,7 +1196,7 @@ code {
 
 .steps {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 1rem;
 }
 
@@ -3237,4 +3237,68 @@ u.n2Hl {
 
 .drillItem:not(.revealed) .listenText {
   display: none;
+}
+
+/* ======================================================================
+   Shinkanzen N2 grammar (n2g.html)
+   ====================================================================== */
+.gPattern {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.gConnText {
+  font-size: 0.95rem;
+}
+
+.gNote {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.hideConn .gConn {
+  display: none;
+}
+
+.chunk.empty {
+  min-width: 4.5em;
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.chunk.starSlot {
+  border-color: var(--accent);
+}
+
+.chunk.empty.starSlot {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.gExPrompt {
+  display: block;
+  text-align: center;
+}
+
+.gFlashPattern {
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+}
+
+.courseNav a b {
+  flex: 0 0 auto;
+}
+
+/* 発話表現: Vietnamese situation above Japanese options. */
+.drillVi {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.drillTag {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-right: 0.4rem;
 }

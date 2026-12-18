@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="course.css?v=20261207b">
+  <link rel="stylesheet" href="course.css?v=20261216a">
 </head>
 <body>
   <header class="hero">
@@ -15,12 +15,14 @@
       <a href="../index.html" class="home" aria-label="Trang chủ">⌂ Trang chủ</a>
       <a href="index.html" class="active" aria-current="page">日本語 · Tiếng Nhật</a>
       <a href="../zh/index.html">中文 · Tiếng Trung</a>
+      <a href="../fr/index.html">Français · Tiếng Pháp</a>
     </nav>
     <nav class="courseNav" aria-label="Lộ trình">
       <a href="index.html" class="active" aria-current="page">Tổng quan</a>
       <a href="kana.html"><b>1</b> Hiragana &amp; Katakana</a>
       <a href="lessons.html"><b>2</b> Minna no Nihongo I</a>
       <a href="n2.html"><b>3</b> Từ vựng N2</a>
+      <a href="n2g.html"><b>4</b> Ngữ pháp N2</a>
     </nav>
     <p class="eyebrow">みんなの日本語 初級I · 耳から覚える N2 語彙</p>
     <h1>Học tiếng Nhật từ con số 0</h1>
@@ -50,6 +52,13 @@
         <p><span id="n2UnitCount">14</span> unit theo đúng thứ tự sách, <span id="n2WordCount">1160</span> từ. Mỗi từ có nghĩa, Hán Việt, cụm hay dùng và câu ví dụ. <span id="n2DrillCount">140+</span> câu bài tập dạng đề JLPT.</p>
         <span class="stepGo">Học từ vựng N2 →</span>
       </a>
+      <a class="step" href="n2g.html">
+        <span class="stepNo">4</span>
+        <span class="stepGlyph jp">文法N2</span>
+        <h2>Ngữ pháp N2 · Shinkanzen</h2>
+        <p><span id="n2gLessonCount">26</span> bài, <span id="n2gPointCount">140</span> mẫu ngữ pháp. Mỗi mẫu có nghĩa, cách nối, ghi chú và câu ví dụ. <span id="n2gDrillCount">150+</span> câu bài tập dạng đề JLPT (chọn mẫu, sắp xếp câu ★).</p>
+        <span class="stepGo">Học ngữ pháp N2 →</span>
+      </a>
     </section>
 
     <section class="panel lessonsPanel">
@@ -65,11 +74,18 @@
       <div id="n2Intro" class="courseIntro"></div>
       <div id="n2List" class="lessonList"></div>
     </section>
+
+    <section class="panel lessonsPanel">
+      <h2>Ngữ pháp N2 · Shinkanzen Master</h2>
+      <p class="hint">Bài và số mẫu theo phần 1 (文の文法1) của sách. Bài 1–2 đã đối chiếu; các bài khác dựng theo trí nhớ. Giải thích, câu ví dụ và bài tập do app tự soạn.</p>
+      <div id="n2gIntro" class="courseIntro"></div>
+      <div id="n2gList" class="lessonList"></div>
+    </section>
   </main>
 
   <script src="mnn-data.js?v=20261207a"></script>
-  <script src="mnn-exercises.js?v=20261206a"></script>
-  <script src="mnn-jlpt.js?v=20261213a"></script>
+  <script src="mnn-exercises.js?v=20261216a"></script>
+  <script src="mnn-jlpt.js?v=20261216a"></script>
   <script src="n2-data.js?v=20261213a"></script>
   <script src="n2-u01.js?v=20261213a"></script>
   <script src="n2-u02.js?v=20261213a"></script>
@@ -86,6 +102,8 @@
   <script src="n2-u13.js?v=20261213a"></script>
   <script src="n2-u14.js?v=20261213a"></script>
   <script src="n2-exercises.js?v=20261213a"></script>
+  <script src="n2g-data.js?v=20261213a"></script>
+  <script src="n2g-exercises.js?v=20261213a"></script>
   <script>
     const words = MNN_LESSONS.reduce((n, l) => n + l.words.length, 0);
     const drills = Object.values(MNN_EXERCISES).reduce((n, list) => n + list.length, 0);
@@ -183,6 +201,54 @@
         const c = document.createElement("span");
         c.className = "lessonCount";
         c.textContent = unit === n2Last ? "đang học" : words.length ? `${words.length} từ` : "đang soạn";
+        a.append(no, t, preview, c);
+        return a;
+      })
+    );
+
+    // Shinkanzen N2 grammar lessons
+    const n2gPoints = N2G_LESSONS.reduce((n, l) => n + l.points.length, 0);
+    const n2gDrills = Object.values(N2G_EXERCISES).reduce((n, list) => n + list.length, 0);
+    document.getElementById("n2gLessonCount").textContent = N2G_LESSONS.length;
+    document.getElementById("n2gPointCount").textContent = n2gPoints;
+    document.getElementById("n2gDrillCount").textContent = n2gDrills;
+    let n2gSaved = {};
+    try {
+      n2gSaved = JSON.parse(localStorage.getItem("n2gLast")) || {};
+    } catch {
+      n2gSaved = {};
+    }
+    const n2gLast = N2G_LESSONS.find((l) => l.id === n2gSaved.lesson);
+    const n2gText = document.createElement("p");
+    n2gText.textContent = `Shinkanzen Master N2 Ngữ pháp · ${N2G_LESSONS.length} bài · ${n2gPoints} mẫu · ${n2gDrills} câu bài tập`;
+    const n2gGo = document.createElement("a");
+    n2gGo.className = "goBtn";
+    n2gGo.href = `n2g.html?lesson=${(n2gLast || N2G_LESSONS[0]).id}`;
+    n2gGo.textContent = n2gLast ? `Học tiếp: Bài ${n2gLast.no} →` : "Bắt đầu từ Bài 1 →";
+    document.getElementById("n2gIntro").append(n2gText, n2gGo);
+    document.getElementById("n2gList").replaceChildren(
+      ...N2G_LESSONS.map((lesson) => {
+        const a = document.createElement("a");
+        a.className = "lessonItem";
+        if (lesson === n2gLast) a.classList.add("last");
+        a.href = `n2g.html?lesson=${lesson.id}`;
+        const no = document.createElement("span");
+        no.className = "lessonNo";
+        no.textContent = lesson.no;
+        const t = document.createElement("span");
+        t.className = "lessonText";
+        const ja = document.createElement("strong");
+        ja.className = "jp";
+        ja.textContent = lesson.title;
+        const vi = document.createElement("small");
+        vi.textContent = lesson.titleVi;
+        t.append(ja, vi);
+        const preview = document.createElement("span");
+        preview.className = "lessonPreview jp";
+        preview.textContent = lesson.points.slice(0, 3).map((p) => p[0]).join("・");
+        const c = document.createElement("span");
+        c.className = "lessonCount";
+        c.textContent = lesson === n2gLast ? "đang học" : `${lesson.points.length} mẫu`;
         a.append(no, t, preview, c);
         return a;
       })

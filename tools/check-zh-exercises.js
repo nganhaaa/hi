@@ -1,12 +1,28 @@
 // Checks zh/exercises.js: shape of every item, duplicate options, characters outside the course
-// vocabulary (no pinyin for them), every lesson word used in a sentence, and characters not learnt
-// yet at that lesson (warning only).
+// vocabulary (no pinyin for them), every lesson word used in a sentence, no sentence copied from the
+// lesson's sample sentences / grammar notes / texts, and characters not learnt yet (warning only).
 // Usage: node tools/check-zh-exercises.js
 const fs = require("fs");
 const path = require("path");
 const dir = path.join(__dirname, "..", "zh");
-const src = ["data.js", "exercises.js"].map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
-const { COURSES, HSK_EXERCISES } = new Function(`${src}; return { COURSES, HSK_EXERCISES };`)();
+const src = ["data.js", "texts.js", "exercises.js"].map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
+const { COURSES, HSK_EXERCISES, LESSON_TEXTS } = new Function(`${src}; return { COURSES, HSK_EXERCISES, LESSON_TEXTS };`)();
+
+// Exercises must not reuse sample sentences: anything 6+ characters long (punctuation ignored) that
+// equals, contains or is contained in a sentence of the lesson data, grammar notes or texts.
+const norm = (s) => String(s).replace(/[^\p{Script=Han}]/gu, "");
+const MIN_COPY = 6;
+const samples = [];
+COURSES.forEach((c) => c.lessons.forEach((l) => {
+  (l.sentences || []).forEach((s) => samples.push(s[0]));
+  (l.grammar || []).forEach((g) => (String(g).match(/\p{Script=Han}[\p{Script=Han}，、？！。]{4,}/gu) || []).forEach((s) => samples.push(s)));
+}));
+Object.values(LESSON_TEXTS).forEach((t) => t.forEach(([, lines]) => lines.forEach((x) => samples.push(x[1]))));
+const sampleSet = [...new Set(samples.map(norm).filter((s) => s.length >= MIN_COPY))];
+const copied = (s) => {
+  const n = norm(s);
+  return n.length >= MIN_COPY && sampleSet.find((r) => r === n || r.includes(n) || n.includes(r));
+};
 
 const isHan = (ch) => /\p{Script=Han}/u.test(ch);
 const lessons = COURSES.flatMap((c) => c.lessons);
@@ -27,20 +43,23 @@ lessons.forEach((lesson) => {
     total++;
     const [kind] = it;
     const texts = [];
-    if ("lcrqte".includes(kind)) {
+    const own = []; // this item's Chinese sentences, right answer filled in
+    if ("lcrqtxe".includes(kind)) {
       const [text, opts, vi] = kind === "e" ? ["", it[1], it[2]] : it.slice(1);
       if (!Array.isArray(opts) || opts.length < 3) err(lesson.id, `ít phương án: ${text || opts}`);
       else if (new Set(opts).size !== opts.length) err(lesson.id, `phương án trùng: ${text || opts}`);
       if (kind === "c" && text.split("（　）").length !== 2) err(lesson.id, `cần đúng một （　）: ${text}`);
       if (typeof vi !== "string") err(lesson.id, `thiếu nghĩa / giải thích: ${text || opts}`);
-      // "t" prompts are Vietnamese; only the Chinese options need pinyin.
-      texts.push(kind === "t" ? "" : text, ...opts);
+      // "t" / "x" prompts are Vietnamese; only the Chinese options need pinyin.
+      texts.push("tx".includes(kind) ? "" : text, ...opts);
       context.push(kind === "c" ? text.replace("（　）", opts[0]) : `${text}${opts[0]}`);
+      own.push(...(kind === "c" ? [text.replace("（　）", opts[0])] : "lrq".includes(kind) ? [text, opts[0]] : [opts[0]]));
     } else if (kind === "j") {
       const [, passage, statement, truth, vi] = it;
       if (typeof truth !== "boolean" || typeof vi !== "string") err(lesson.id, `sai dạng j: ${passage}`);
       texts.push(passage, statement);
       context.push(passage, statement);
+      own.push(passage, statement);
     } else if (kind === "o") {
       const [, chunks, vi, alts = []] = it;
       if (!Array.isArray(chunks) || chunks.length < 2 || typeof vi !== "string") err(lesson.id, `sai dạng o: ${chunks}`);
@@ -48,7 +67,13 @@ lessons.forEach((lesson) => {
       alts.forEach((a) => [...a].sort().join("") !== [...chunks.join("")].sort().join("") && err(lesson.id, `thứ tự thay thế khác chữ: ${a}`));
       texts.push(...chunks);
       context.push(chunks.join(""));
+      own.push(chunks.join(""));
     } else err(lesson.id, `dạng lạ: ${kind}`);
+    // Split dialogues on —— so each line is compared on its own.
+    own.flatMap((c) => String(c).split("——")).forEach((c) => {
+      const r = copied(c);
+      if (r) err(lesson.id, `trùng câu mẫu / bài khoá: ${c} ⟵ ${r}`);
+    });
     const unknown = new Set();
     const later = new Set();
     texts.join("").split("").filter(isHan).forEach((ch) => {

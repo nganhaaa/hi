@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ghép vần &amp; quy tắc đọc tiếng Pháp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261216d">
+</head>
+<body>
+  <header class="hero">
+    <nav class="langSwitch" aria-label="Chọn ngôn ngữ">
+      <a href="../index.html" class="home" aria-label="Trang chủ">⌂ Trang chủ</a>
+      <a href="../ja/index.html">日本語 · Tiếng Nhật</a>
+      <a href="../zh/index.html">中文 · Tiếng Trung</a>
+      <a href="index.html" class="active" aria-current="page">Français · Tiếng Pháp</a>
+    </nav>
+    <nav class="courseNav" aria-label="Lộ trình">
+      <a href="index.html">Tổng quan</a>
+      <a href="alphabet.html"><b>1</b> Bảng chữ cái &amp; dấu</a>
+      <a href="phonics.html" class="active" aria-current="page"><b>2</b> Ghép vần &amp; quy tắc đọc</a>
+      <a href="reading.html"><b>3</b> Luyện đọc</a>
+    </nav>
+    <p class="eyebrow">Tiếng Pháp · Phần 2</p>
+    <h1>Ghép vần &amp; quy tắc đọc</h1>
+    <p>Chữ Pháp không đọc từng chữ cái một: nhiều chữ ghép lại thành một âm (eau = ô, ch = sh), nhiều chữ cuối từ bị câm. Học bảng âm, ghép phụ âm với vần, nắm các quy tắc, rồi luyện bằng bài tập.</p>
+    <p id="speechWarning" class="hint hidden">⚠️ Trình duyệt này không có giọng đọc tiếng Pháp, nên các bài nghe sẽ không phát âm được.</p>
+  </header>
+
+  <main class="layout single">
+    <section class="panel trainer">
+      <div class="tabs">
+        <button class="tab active" data-tab="chart">Bảng âm</button>
+        <button class="tab" data-tab="spell">Chữ → cách đọc</button>
+        <button class="tab" data-tab="syll">Ghép vần</button>
+        <button class="tab" data-tab="rules">Quy tắc đọc</button>
+        <button class="tab" data-tab="sound">Âm nào?</button>
+        <button class="tab" data-tab="decode">Đọc chữ</button>
+        <button class="tab" data-tab="silent">Chữ câm</button>
+        <button class="tab" data-tab="pairs">Nghe phân biệt</button>
+        <button class="tab" data-tab="liaison">Nối âm</button>
+      </div>
+
+      <div class="tabBody active" id="tab-chart">
+        <p class="hint">Mỗi ô là một âm: phiên âm IPA, cách đọc gần đúng theo tiếng Việt và các cách viết. <b>Bấm phiên âm 🔊 để nghe riêng âm đó</b> (phụ âm không đứng một mình được nên đọc kèm a: /ʃ/ → chat). Bấm từ ví dụ để nghe cả từ; phần tô màu là chữ tạo ra âm đó.</p>
+        <div id="soundChart"></div>
+      </div>
+
+      <div class="tabBody" id="tab-spell">
+        <p class="hint">Chiều ngược của Bảng âm: nhìn một chữ (hay nhóm chữ) trong từ thì đọc thế nào, tuỳ <b>vị trí</b> và <b>chữ đứng sau</b>. Cách dò: tìm nhóm chữ dài nhất trước (<i>eau</i> trước <i>e</i>, <i>ill</i> trước <i>i</i>), rồi xem cột "Khi nào". Bấm phiên âm 🔊 để nghe âm, bấm ví dụ để nghe cả từ.</p>
+        <div class="row spellTools">
+          <div id="spFilter" class="chipRow" role="group" aria-label="Lọc theo chữ"></div>
+          <input id="spSearch" type="search" placeholder="Tìm chữ: eau, ill, -ent…" autocomplete="off" spellcheck="false">
+        </div>
+        <div id="spellTable"></div>
+      </div>
+
+      <div class="tabBody" id="tab-syll">
+        <p class="hint">Ghép phụ âm (hàng) với vần (cột), bấm ô để nghe; bấm phiên âm ở đầu hàng / cột để nghe riêng âm đó. Chú ý: trước <i>é, i, eu, in</i> thì <b>c</b> viết thành <b>qu</b> và <b>g</b> viết thành <b>gu</b>, để giữ âm /k/, /g/ (vì ce, ci đọc /s/, ge, gi đọc /ʒ/).</p>
+        <div class="sylWrap"><table id="sylTable" class="sylTable"></table></div>
+        <h3 class="sectionTitle">Luyện nghe vần</h3>
+        <div class="row">
+          <label>Kiểu bài
+            <select id="sylMode">
+              <option value="row">Cùng phụ âm, khác vần</option>
+              <option value="col">Cùng vần, khác phụ âm</option>
+            </select>
+          </label>
+          <button id="sylNext" class="ghost">Câu mới</button>
+        </div>
+        <div class="toneStage">
+          <button type="button" id="sylPlay" class="tonePlay" title="Nghe lại">🔊</button>
+          <span class="pairAsk">Bạn nghe thấy vần nào?</span>
+          <span id="sylStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="sylStreakCount">0</strong></span>
+        </div>
+        <div id="sylOptions" class="optionGrid four"></div>
+        <p id="sylFeedback" class="feedback"></p>
+      </div>
+
+      <div class="tabBody" id="tab-rules">
+        <div class="ruleGrid">
+          <div class="ruleBox">
+            <h3>1. Đọc theo nhóm chữ</h3>
+            <ul>
+              <li>Tìm các nhóm chữ chỉ là <b>một âm</b> trước: <i>ou, oi, au, eau, ai, ei, eu, œu, an, en, on, in, ain, ch, ph, gn, qu, ill</i>.</li>
+              <li>Rồi ghép: <i>b + eau</i> → beau /bo/, <i>ch + a + t</i> → chat /ʃa/, <i>m + ai + s + on</i> → maison.</li>
+            </ul>
+          </div>
+          <div class="ruleBox">
+            <h3>2. Chữ câm cuối từ</h3>
+            <ul>
+              <li><b>e</b> cuối từ không dấu thì câm: <i>rose, table, porte</i>. (é luôn đọc: <i>café</i>.)</li>
+              <li>Phụ âm cuối thường câm: <i>petit, grand, deux, nez, trop</i>.</li>
+              <li>Trừ <b>c, r, f, l</b> (nhớ "CaReFuL") thường được đọc: <i>sac, mer, neuf, sel</i>. Ngoại lệ: <i>-er</i> của động từ câm r (<i>parler</i>), <i>blanc</i> câm c.</li>
+              <li><b>s</b> số nhiều và đuôi động từ <b>-ent</b> (ils/elles) câm: <i>ils parlent</i> = /il paʁl/.</li>
+              <li><b>h</b> luôn câm: <i>hôtel, homme</i>.</li>
+            </ul>
+          </div>
+          <div class="ruleBox">
+            <h3>3. Chữ e đọc thế nào?</h3>
+            <ul>
+              <li><b>é</b> → "ê" /e/. <b>è, ê</b> → "e" /ɛ/.</li>
+              <li>e không dấu cuối âm tiết → "ơ" nhẹ /ə/: <i>le, petit, demain</i>; cuối từ thì câm.</li>
+              <li>e trước phụ âm được đọc, hoặc trước hai phụ âm → "e" /ɛ/: <i>mer, merci, belle</i>.</li>
+              <li><i>-er, -ez</i> cuối từ và từ <i>et</i> → "ê" /e/: <i>parler, nez</i>.</li>
+            </ul>
+          </div>
+          <div class="ruleBox">
+            <h3>4. c và g: cứng hay mềm</h3>
+            <ul>
+              <li><b>c</b> + a, o, u, phụ âm → /k/: <i>café, code, classe</i>. <b>c</b> + e, i, y → /s/: <i>ceci, cinéma</i>.</li>
+              <li><b>ç</b> → /s/ trước a, o, u: <i>ça, garçon, reçu</i>.</li>
+              <li><b>g</b> + a, o, u → /g/: <i>gare, gomme</i>. <b>g</b> + e, i, y → /ʒ/: <i>rouge, girafe</i>.</li>
+              <li><b>gu</b> + e, i → /g/ (u câm): <i>guerre, guide</i>. <b>ge</b> + a, o → /ʒ/ (e câm): <i>pigeon</i>.</li>
+            </ul>
+          </div>
+          <div class="ruleBox">
+            <h3>5. s đọc /s/ hay /z/</h3>
+            <ul>
+              <li>Giữa hai nguyên âm → /z/: <i>rose, maison, cousin</i>.</li>
+              <li><b>ss</b> → /s/: <i>poisson, dessert</i>. Đầu từ hoặc cạnh phụ âm → /s/: <i>salut, penser</i>.</li>
+              <li>Cặp dễ nhầm: <i>poison</i> (chất độc) ≠ <i>poisson</i> (cá), <i>désert</i> ≠ <i>dessert</i>.</li>
+            </ul>
+          </div>
+          <div class="ruleBox">
+            <h3>6. Khi nào đọc âm mũi?</h3>
+            <ul>
+              <li>Nguyên âm + <b>n/m</b> + phụ âm hoặc cuối từ → âm mũi, không đọc n/m: <i>bon, enfant, temps</i>.</li>
+              <li>Nguyên âm + <b>n/m + nguyên âm</b>, hoặc <b>nn/mm</b> → không mũi, đọc rõ n/m: <i>bonne, ami, une, année, comme</i>.</li>
+              <li>Vì vậy giống đực/giống cái nghe khác nhau: <i>bon /bɔ̃/ – bonne /bɔn/, un /ɛ̃/ – une /yn/</i>.</li>
+            </ul>
+          </div>
+          <div class="ruleBox">
+            <h3>7. Nối âm (liaison)</h3>
+            <ul>
+              <li>Phụ âm cuối vốn câm được đọc lên khi từ sau bắt đầu bằng nguyên âm hoặc h câm: <i>les‿amis</i> /lez‿ami/.</li>
+              <li>s, x, z → /z/; d, t → /t/; n → /n/: <i>deux‿ans, grand‿homme, un‿ami</i>.</li>
+              <li>Bắt buộc: mạo từ / tính từ sở hữu / số đếm + danh từ, đại từ + động từ (<i>vous‿avez</i>).</li>
+              <li>Không nối: sau <i>et</i>, trước h "bật hơi" (<i>les héros, en haut</i>).</li>
+            </ul>
+          </div>
+          <div class="ruleBox">
+            <h3>8. Nối vần &amp; nuốt âm</h3>
+            <ul>
+              <li><b>Nối vần (enchaînement):</b> phụ âm cuối được đọc dính sang nguyên âm sau: <i>il a</i> → "i-la", <i>elle est</i> → "e-le".</li>
+              <li><b>Nuốt âm (élision):</b> <i>le, la, je, me, te, se, de, ne, que</i> + nguyên âm/h câm → bỏ nguyên âm, viết dấu <b>'</b>: <i>l'ami, j'aime, c'est, l'hôtel</i>.</li>
+            </ul>
+          </div>
+          <div class="ruleBox">
+            <h3>9. Tách âm tiết &amp; trọng âm</h3>
+            <ul>
+              <li>Âm tiết thường kết thúc bằng nguyên âm: <i>a-mi, ca-fé, é-co-le</i>.</li>
+              <li>Hai phụ âm giữa từ thì tách đôi: <i>mer-ci, par-ler</i>; nhưng phụ âm + l/r đi cùng nhau: <i>ta-ble, li-vre</i>.</li>
+              <li>Trọng âm rơi vào <b>âm tiết cuối</b> của cả cụm, các âm tiết khác đọc đều, không lên xuống như thanh điệu tiếng Việt.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabBody" id="tab-sound">
+        <div class="row">
+          <p class="pairWhat">Phần tô màu trong từ đọc là âm gì?</p>
+          <button id="sqNext" class="ghost">Câu mới</button>
+        </div>
+        <div class="toneStage">
+          <div id="sqWord" class="readWord">…</div>
+          <span id="sqStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="sqStreakCount">0</strong></span>
+        </div>
+        <div id="sqOptions" class="optionGrid four"></div>
+        <p id="sqFeedback" class="feedback"></p>
+        <p class="hint">Phím 1–4 để chọn. Trả lời xong app sẽ đọc từ cho bạn nghe.</p>
+      </div>
+
+      <div class="tabBody" id="tab-decode">
+        <div class="row dcBar">
+          <label>Luyện chữ
+            <select id="dcGroup"></select>
+          </label>
+          <p class="pairWhat">Phần tô màu đọc thế nào <b>ở vị trí này</b>?</p>
+          <button id="dcNext" class="ghost">Câu mới</button>
+        </div>
+        <div class="toneStage column">
+          <div id="dcWord" class="readWord">…</div>
+          <div id="dcMeaning" class="hint"></div>
+          <span id="dcStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="dcStreakCount">0</strong></span>
+        </div>
+        <div id="dcOptions" class="optionGrid four"></div>
+        <p id="dcFeedback" class="feedback"></p>
+        <p class="hint">Đáp án nhiễu là các cách đọc khác của <b>cùng chữ đó</b> (e: ơ / ê / e / câm…), nên phải nhìn vị trí và chữ đứng sau mới chọn đúng. Phím 1–4 để chọn; trả lời xong app đọc từ và nêu quy tắc.</p>
+      </div>
+
+      <div class="tabBody" id="tab-silent">
+        <div class="row">
+          <p class="pairWhat">Bấm vào những chữ <b>câm</b> (không đọc), rồi Kiểm tra. Có từ không có chữ câm nào.</p>
+          <button id="slNext" class="ghost">Từ mới</button>
+        </div>
+        <div class="toneStage column">
+          <div id="slWord" class="silentWord"></div>
+          <div id="slMeaning" class="hint"></div>
+          <span id="slStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="slStreakCount">0</strong></span>
+        </div>
+        <div class="toneActions"><button type="button" id="slCheck">Kiểm tra</button></div>
+        <p id="slFeedback" class="feedback"></p>
+        <p class="hint">Chữ câm là chữ không tạo ra âm nào. Chữ nằm trong một nhóm chữ (như <i>au, ch, on</i>) hay phụ âm đôi (<i>ll, mm</i>) không tính là câm. Enter để kiểm tra / sang từ tiếp.</p>
+      </div>
+
+      <div class="tabBody" id="tab-pairs">
+        <div class="row">
+          <p id="mpWhat" class="pairWhat">…</p>
+          <button id="mpNext" class="ghost">Câu khác</button>
+        </div>
+        <div class="toneStage">
+          <button type="button" id="mpPlay" class="tonePlay" title="Nghe lại (Space)">🔊</button>
+          <span class="pairAsk">Bạn nghe thấy từ nào?</span>
+          <span id="mpStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="mpStreakCount">0</strong></span>
+        </div>
+        <div id="mpOptions" class="optionGrid"></div>
+        <p id="mpFeedback" class="feedback"></p>
+      </div>
+
+      <div class="tabBody" id="tab-liaison">
+        <div class="row">
+          <p class="pairWhat">Hai từ này có nối âm không? Nếu có thì nối bằng âm gì?</p>
+          <button id="liNext" class="ghost">Câu mới</button>
+        </div>
+        <div class="toneStage column">
+          <div id="liPhrase" class="readWord"></div>
+          <div id="liMeaning" class="hint"></div>
+          <span id="liStreak" class="streak" title="Số câu đúng liên tiếp">🔥 <strong id="liStreakCount">0</strong></span>
+        </div>
+        <div id="liOptions" class="optionGrid five"></div>
+        <p id="liFeedback" class="feedback"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="data.js?v=20261216d"></script>
+  <script src="common.js?v=20261216d"></script>
+  <script src="phonics.js?v=20261216d"></script>
+</body>
+</html>

@@ -113,7 +113,8 @@ const refs = {
   writeHint: $("writeHint"),
 
   drillBody: $("drillBody"),
-  drillPinyin: $("drillPinyin")
+  drillPinyin: $("drillPinyin"),
+  drillJudgeText: $("drillJudgeText")
 };
 
 // ---------- Helpers ----------
@@ -621,6 +622,7 @@ const DRILL_KINDS = [
   ["r", "Chọn câu trả lời phù hợp"],
   ["q", "Đọc câu trả lời, chọn câu hỏi phù hợp"],
   ["t", "Chọn câu tiếng Trung đúng với câu tiếng Việt"],
+  ["x", "Tình huống: bạn sẽ nói gì?"],
   ["e", "Chọn câu đúng ngữ pháp"],
   ["j", "Đọc rồi phán đoán đúng / sai"],
   ["o", "Sắp xếp các từ thành câu"]
@@ -777,6 +779,8 @@ function choiceItem(item, score) {
   let reveal = null;
   if (kind === "t") {
     head.appendChild(el("span", "drillVi", text));
+  } else if (kind === "x") {
+    head.append(el("span", "drillTag", "Tình huống:"), el("span", "drillVi", text));
   } else if (kind === "q") {
     head.append(el("span", "drillTag", "Đáp:"), pySpan(text, "drillQ"));
   } else if (kind === "e") {
@@ -823,7 +827,7 @@ function judgeItem(item, score) {
   play.type = "button";
   play.setAttribute("aria-label", "Nghe đoạn văn");
   play.addEventListener("click", () => speak(passage, play));
-  head.append(play, pySpan(passage, "drillQ"));
+  head.append(play, pySpan(passage, "drillQ judgeText"));
   const star = el("p", "drillStar");
   star.append("★ ", pySpan(statement));
   li.append(head, star);
@@ -832,7 +836,12 @@ function judgeItem(item, score) {
     [[el("span", "hz", "对"), " Đúng"], truth],
     [[el("span", "hz", "错"), " Sai"], !truth]
   ];
-  li.appendChild(answerButtons(li, options, (missed) => markDone(li, note, score, missed)));
+  li.appendChild(
+    answerButtons(li, options, (missed) => {
+      li.classList.add("revealed");
+      markDone(li, note, score, missed);
+    })
+  );
   li.appendChild(note);
   return li;
 }
@@ -2038,6 +2047,19 @@ function bindEvents() {
   );
   refs.lessonSelect.addEventListener("change", () => setLesson(refs.lessonSelect.value));
   refs.lessonPrev.addEventListener("click", () => stepLesson(-1));
+  // Off: the true / false passages become listening, shown only once answered.
+  refs.drillJudgeText.addEventListener("change", (e) => {
+    refs.drillBody.classList.toggle("hideJudge", !e.target.checked);
+    try {
+      localStorage.setItem("hanziJudgeTextHidden", e.target.checked ? "" : "1");
+    } catch (err) {}
+  });
+  try {
+    if (localStorage.getItem("hanziJudgeTextHidden") === "1") {
+      refs.drillJudgeText.checked = false;
+      refs.drillBody.classList.add("hideJudge");
+    }
+  } catch (err) {}
   refs.drillPinyin.addEventListener("change", (e) => {
     drillView.pinyin = e.target.checked;
     renderDrills();

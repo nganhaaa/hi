@@ -1,11 +1,13 @@
 # CLAUDE.md — Language Lab (Tiếng Nhật + Tiếng Trung)
 
-Web app học ngôn ngữ cho người Việt, gồm hai phần **hoàn toàn tách biệt**:
+Web app học ngôn ngữ cho người Việt, gồm ba phần **hoàn toàn tách biệt**:
 
-- **Tiếng Nhật** (`ja/`): lộ trình Kana (Hiragana Katakana Lab) → giáo trình **Minna no Nihongo I (みんなの日本語 初級I)**, 25 bài → từ vựng **N2 theo Mimikara Oboeru (耳から覚える 語彙トレーニング N2)**, 14 unit, 1160 từ.
+- **Tiếng Nhật** (`ja/`): lộ trình Kana (Hiragana Katakana Lab) → giáo trình **Minna no Nihongo I (みんなの日本語 初級I)**, 25 bài → từ vựng **N2 theo Mimikara Oboeru (耳から覚える 語彙トレーニング N2)**, 14 unit, 1160 từ → ngữ pháp **N2 theo Shinkanzen Master (新完全マスター文法 N2)**, 26 bài, 140 mẫu.
 - **Tiếng Trung** (`zh/`): khoá học theo giáo trình **HSK Standard Course 1–2 (HSK标准教程)**. Lộ trình: Pinyin & thanh điệu → Bộ thủ → Bài học & từ vựng.
 
-Trang chủ `index.html` ở thư mục gốc cho chọn một trong hai. Toàn bộ giao diện, nội dung và thông báo đều bằng **tiếng Việt**.
+- **Tiếng Pháp** (`fr/`): phát âm và luyện đọc từ con số 0. Lộ trình: Bảng chữ cái & dấu → Ghép vần & quy tắc đọc → Luyện đọc.
+
+Trang chủ `index.html` ở thư mục gốc cho chọn một trong ba. Toàn bộ giao diện, nội dung và thông báo đều bằng **tiếng Việt**.
 
 ---
 
@@ -26,16 +28,17 @@ python3 serve.py 8080          # server dev KHÔNG cache (khuyên dùng)
 ## 2. Cấu trúc thư mục
 
 ```
-index.html            Trang chủ: 2 thẻ Tiếng Nhật / Tiếng Trung, hiện kỷ lục typing của mỗi bên
+index.html            Trang chủ: 3 thẻ Tiếng Nhật / Tiếng Trung / Tiếng Pháp, hiện kỷ lục typing của Nhật, Trung
 serve.py              Server dev không cache
 tools/
   build-hanzi-parts.js  Tạo lại zh/hanzi-parts.js + kiểm tra pinyin bài khoá (xem §5.6)
   check-n2.js           Kiểm tra dữ liệu N2 so với mục lục sách (xem §4.3)
-  check-zh-exercises.js Kiểm tra bài tập tiếng Trung: dạng câu, chữ ngoài từ vựng, từ chưa luyện, chữ chưa học (xem §5.8)
+  check-zh-exercises.js Kiểm tra bài tập tiếng Trung: dạng câu, chữ ngoài từ vựng, từ chưa luyện, trùng câu mẫu, chữ chưa học (xem §5.8)
+  check-mnn-exercises.js Kiểm tra bài tập Minna: dạng câu, phương án trùng, trùng câu ví dụ / bài khoá (xem §4.2)
   mimikara-n2-wordlist.txt  Mục lục 1160 từ Mimikara N2 (số | từ | cách đọc)
   n2-legacy-*.js        Dữ liệu N2 cũ (360 từ soạn theo trí nhớ), không trang nào nạp
 ja/                   Khoá tiếng Nhật
-  index.html          Tổng quan: 3 bước + danh sách 25 bài Minna + 14 unit N2
+  index.html          Tổng quan: 4 bước + danh sách 25 bài Minna + 14 unit từ vựng N2 + 26 bài ngữ pháp N2
   kana.html  styles.css  app.js   Phần 1: Hiragana Katakana Lab (trang cũ, CSS riêng)
   lessons.html lessons.js         Phần 2: Bài học Minna no Nihongo I
   common.js           Kana ↔ romaji, furigana, kiểm tra đáp án, chia động từ/tính từ, phát âm ja-JP
@@ -47,7 +50,10 @@ ja/                   Khoá tiếng Nhật
   n2-data.js          Mục lục 14 unit N2 (N2_UNITS) + N2_WORDS = {}
   n2-u01.js … n2-u14.js  Từ của từng unit: nghĩa, Hán Việt, cụm hay dùng, câu ví dụ, từ liên quan
   n2-exercises.js     Bài tập N2 (điền từ / gần nghĩa / cách dùng)
-  course.css          CSS cho index/lessons/n2 (sao từ zh/styles.css, đổi màu cam + font Noto Sans JP, thêm phần riêng ở cuối)
+  n2g.html n2g.js                 Phần 4: Ngữ pháp N2 (Shinkanzen Master)
+  n2g-data.js         26 bài ngữ pháp N2: mẫu, nghĩa, cách nối, ghi chú, câu ví dụ
+  n2g-exercises.js    Bài tập ngữ pháp N2 (chọn mẫu / sắp xếp câu ★)
+  course.css          CSS cho index/lessons/n2/n2g (sao từ zh/styles.css, đổi màu cam + font Noto Sans JP, thêm phần riêng ở cuối)
 zh/                   Khoá tiếng Trung (nhiều trang, dùng chung CSS + JS)
   index.html          Tổng quan: 3 bước + danh sách bài theo giáo trình (tab HSK 1 / HSK 2)
   pinyin.html  pinyin.js          Phần 1: Pinyin & thanh điệu
@@ -60,9 +66,18 @@ zh/                   Khoá tiếng Trung (nhiều trang, dùng chung CSS + JS)
   radicals-data.js    Bộ thủ: 47 bộ thường gặp (chi tiết) + 214 bộ Khang Hy
   hanzi-parts.js      Dữ liệu tách chữ (IDS) cho mọi chữ trong từ vựng (do script sinh ra)
   styles.css          CSS chung cho mọi trang zh/
+fr/                   Khoá tiếng Pháp (xem §5b)
+  index.html          Tổng quan: 3 bước + gợi ý cách học
+  alphabet.html alphabet.js       Phần 1: Bảng chữ cái & dấu
+  phonics.html  phonics.js        Phần 2: Ghép vần & quy tắc đọc
+  reading.html  reading.js        Phần 3: Luyện đọc (từ, câu)
+  common.js           Phát âm fr-FR, so đáp án có dấu (checkFrench), bàn phím dấu, helper, bindTabs, renderOptions
+  data.js             Chữ cái, dấu, bảng âm, chữ → cách đọc, ghép vần, chữ câm, cặp âm dễ nhầm, nối âm
+  words.js            Từ (theo chủ đề) và câu, có IPA và nghĩa
+  styles.css          Sao từ zh/styles.css (màu xanh #2b5cc8, bỏ Noto Sans SC), phần riêng ở cuối
 ```
 
-Trang chủ, `ja/` và `zh/` dùng CSS riêng (`ja/kana.html` dùng `ja/styles.css`, các trang khoá học Nhật dùng `ja/course.css`). Nút chuyển ngôn ngữ (`.langSwitch`) có ở đầu cả ba.
+Trang chủ, `ja/`, `zh/` và `fr/` dùng CSS riêng (`ja/kana.html` dùng `ja/styles.css`, các trang khoá học Nhật dùng `ja/course.css`). Nút chuyển ngôn ngữ (`.langSwitch`) có ở đầu mọi trang; thêm ngôn ngữ mới thì thêm link vào `.langSwitch` của mọi trang.
 
 ## 3. Quy ước code chung
 
@@ -71,14 +86,18 @@ Trang chủ, `ja/` và `zh/` dùng CSS riêng (`ja/kana.html` dùng `ja/styles.c
 - Mỗi trang có object `refs` (tham chiếu DOM) và object state riêng, cùng các hàm `render*`, `next*Question`, `bind*`, `init()`.
 - Code được chia mục bằng comment `// ---------- Tên mục ----------`.
 - CSS dùng biến trong `:root`: `--accent`, `--accent-soft`, `--ink`, `--muted`, `--line`, `--ok`, `--bad`, `--control-h: 44px`. Bố cục dùng grid/flex, có breakpoint `@media (max-width: 900px)`.
-- `ja/` có màu nhấn cam `#e95f3a`, `zh/` có màu nhấn đỏ `#c8372d`.
+- `ja/` có màu nhấn cam `#e95f3a`, `zh/` có màu nhấn đỏ `#c8372d`, `fr/` có màu nhấn xanh `#2b5cc8`.
 - `localStorage` luôn bọc trong `try/catch`, và trang vẫn phải chạy khi không có storage. Các khoá đang dùng:
   - `kanaTypingBest`: kỷ lục WPM tiếng Nhật.
   - `hanziTypingBest`: kỷ lục WPM tiếng Trung.
+  - `hanziJudgeTextHidden`: `"1"` khi đã tắt ô "Chữ bài đúng / sai" ở tab Bài tập của `zh/vocab.html`.
   - `hanziVocabLast`: `{ course, lessonByCourse: { hsk1: id, hsk2: id } }`, tức giáo trình và bài đang học.
   - `mnnLast`: `{ lesson }`, bài Minna đang học (`m1`…`m25` hoặc `"all"`).
   - `n2Last`: `{ unit }`, unit N2 đang học (`n2-1`…`n2-14` hoặc `"all"`).
-  - `mnnSidebarHidden` / `n2SidebarHidden` / `hanziSidebarHidden`: `"1"` khi khung Tuỳ chọn ở `ja/lessons.html` / `ja/n2.html` / `zh/vocab.html` đang thu gọn (nút Thu gọn / Mở).
+  - `n2gLast`: `{ lesson }`, bài ngữ pháp N2 đang học (`g1`…`g26` hoặc `"all"`).
+  - `frVoiceName`: tên giọng đọc tiếng Pháp người dùng chọn ở ô "Giọng đọc".
+  - `frReadingLast`: `{ theme }`, chủ đề đang chọn ở `fr/reading.html` (`"all"` hoặc chỉ số nhóm).
+  - `mnnSidebarHidden` / `n2SidebarHidden` / `n2gSidebarHidden` / `hanziSidebarHidden`: `"1"` khi khung Tuỳ chọn ở `ja/lessons.html` / `ja/n2.html` / `ja/n2g.html` / `zh/vocab.html` đang thu gọn (nút Thu gọn / Mở).
 - Tab dùng `.tab[data-tab=X]` và `#tab-X.tabBody`. Streak dùng badge `.streak` + `bumpStreak()`, có hiệu ứng `.bump`.
 - Khi bản sửa có thể thấy được trên giao diện, hãy kiểm tra bằng Chrome headless (§7) trước khi báo xong.
 
@@ -128,13 +147,15 @@ Một trang, toàn bộ logic nằm trong `ja/app.js`. (Trước đây là `ja/i
   
   Ô "Romaji" trên thanh tab Bài học và ô "Romaji (từ và câu)" ở khung Tuỳ chọn dùng chung `state.romaji` và được đồng bộ với nhau. Tắt thì thêm class `hideRomaji` vào `#listBody`.
 - **Bài khoá (`mnn-texts.js`):** `MNN_TEXTS[id] = [[tiêu đề, [[người nói, câu, nghĩa], …]], …]`. Người nói đầu tiên đứng bên trái. Nhân vật do app tự đặt (ナム, リン, 田中, 佐藤先生…), **không dùng nhân vật hay hội thoại của sách**.
-- **Bài tập (`mnn-exercises.js` + `mnn-jlpt.js`):** mỗi bài khoảng 21–22 câu, cả giáo trình 538 câu (288 câu dạng sách + 250 câu dạng đề JLPT, 10 câu/bài). `mnn-jlpt.js` nối mảng của mình vào `MNN_EXERCISES[id]`. Tab Bài tập xếp theo thứ tự đề JLPT: k → h → c → s → o → l. Phương án đầu tiên là đáp án đúng, khi hiển thị sẽ được xáo trộn.
+- **Bài tập (`mnn-exercises.js` + `mnn-jlpt.js`):** mỗi bài khoảng 23–24 câu, cả giáo trình 588 câu (288 câu dạng sách + 300 câu dạng đề JLPT, 12 câu/bài gồm 2 câu tình huống). `mnn-jlpt.js` nối mảng của mình vào `MNN_EXERCISES[id]`. Tab Bài tập xếp theo thứ tự đề JLPT: k → h → c → s → o → l → x. Phương án đầu tiên là đáp án đúng, khi hiển thị sẽ được xáo trộn.
   - `["k", câu có {chữ Hán}, [cách đọc đúng, sai…], nghĩa]`: 漢字読み. Phần trong `{}` không ghi furigana.
   - `["h", câu có {kana}, [chữ Hán đúng, sai…], nghĩa]`: 表記. Phương án sai là chữ trông giống hoặc từ khác âm.
   - `["s", câu có {phần gạch chân}, [câu gần nghĩa nhất, sai…], nghĩa]`: 言い換え.
   - `["c", câu có （　）, [đúng, sai…], nghĩa]`: điền chỗ trống / chọn đáp án.
   - `["o", [các cụm theo đúng thứ tự], nghĩa]`: sắp xếp câu. Chỉ dùng câu có **một** thứ tự đúng duy nhất.
   - `["l", câu đọc bằng TTS, [câu trả lời đúng, sai…], nghĩa]`: nghe rồi chọn câu trả lời.
+  - `["x", tình huống tiếng Việt, [câu nói đúng, sai…], giải thích]`: 発話表現, bạn sẽ nói gì? 2 câu mỗi bài, nằm trong `mnn-jlpt.js`, hiện ở mục cuối.
+  - **Không dùng lại câu ví dụ ngữ pháp hay câu bài khoá**; đặt ngữ cảnh mới nhưng vẫn luyện đúng từ / mẫu đó. Sửa xong chạy `node tools/check-mnn-exercises.js` (báo lỗi khi câu bài tập trùng / chứa câu mẫu từ 8 ký tự, hoặc nằm trong câu mẫu từ 10 ký tự; câu chào cố định ngắn được bỏ qua).
   - Chỉ cộng điểm khi đúng ngay lần đầu. Phương án sai không được trùng nhau và không được cũng đúng.
 - **`common.js`:**
   - `tokenizeKana` nhận cả katakana, ー (lặp nguyên âm hoặc gõ `-`), ティ/フォ…, っ, ん.
@@ -182,6 +203,20 @@ Một trang, toàn bộ logic nằm trong `ja/app.js`. (Trước đây là `ja/i
   - **Flashcard:** mặt sau có cụm hay dùng và câu ví dụ.
 - **Hiển thị:** furigana, nghĩa, Hán Việt, cụm từ, câu ví dụ, romaji. Mỗi tuỳ chọn là một class trên `<body>` (`noFurigana`, `hideMeaning`, `hideHv`, `hideColl`, `hideEx`, `hideRomaji`), nên bật/tắt không phải render lại. Romaji mặc định tắt.
 - URL: `n2.html?unit=n2-3&tab=drill`. Phạm vi luyện: unit đang chọn, từ unit 1 đến unit đang chọn, hoặc tick nhiều unit.
+
+### 4.4 Ngữ pháp N2 · Shinkanzen Master (`n2g.html`, `n2g.js`)
+
+- **Thứ tự script:** `n2g-data.js` → `n2g-exercises.js` → `common.js` → `n2g.js`. `index.html` cũng nạp `n2g-data.js` và `n2g-exercises.js`. `common.js` đã khai báo global `lessonById` nên `n2g.js` dùng tên `gLessonById`. Khi thêm global mới, tránh trùng tên với `common.js`.
+- **Nguồn:** cấu trúc phần 1 (文の文法1) của sách gồm Ⅰ bài 1–10, Ⅱ bài 11–21, Ⅲ bài 22–26. Số mẫu mỗi bài lấy theo trang của nhà xuất bản (3A Network); trang đó không liệt kê bài 21, nên bài 21 được thêm theo trí nhớ. Tên mẫu của **bài 1–2 đã đối chiếu**. Các bài khác **dựng theo trí nhớ**, khớp số mẫu nhưng có thể khác nội dung sách. Chưa làm phần 2 (文の組み立て) và phần 3 (文章の文法). Khi người dùng gửi mục lục sách thì sửa theo sách.
+- **Dữ liệu (`n2g-data.js`):** `N2G_LESSONS = [{ id: "g1", no, part: "Ⅰ"|"Ⅱ"|"Ⅲ", title, titleVi, points }]`.
+  - Mẫu: `[mẫu, nghĩa, cách nối (接続), ghi chú, [[câu ví dụ, nghĩa], …], dễ nhầm?]`. Mỗi mẫu có 2 câu ví dụ. Mỗi câu ví dụ có **đúng một** cặp `{…}` bao phần ngữ pháp; chế độ trắc nghiệm "câu ví dụ có chỗ trống" che phần này đi.
+  - Mẫu được đánh số liên tục 1…140 qua cả sách.
+- **Bài tập (`n2g-exercises.js`):** `N2G_EXERCISES[lessonId]`, mỗi bài 4 câu chọn + 2 câu sắp xếp.
+  - `["c", câu có （　）, [đúng, sai…], nghĩa]`: 文法形式の判断.
+  - `["o", phần đầu câu, [4 cụm đúng thứ tự], phần cuối câu, nghĩa]`: 文の組み立て. Ô thứ 3 có dấu ★ như đề thi. Chỉ dùng câu có **một** thứ tự đúng duy nhất.
+  - Phương án sai phải sai rõ ràng (sai ngữ pháp hoặc sai nghĩa), không được là cách nói tự nhiên có thể chấp nhận.
+- **Các tab:** Ngữ pháp (thẻ mẫu), Bài tập, Trắc nghiệm (câu ví dụ có chỗ trống → mẫu, mẫu → nghĩa, nghĩa → mẫu), Flashcard. Hiển thị: furigana, nghĩa, cách nối, câu ví dụ (class `noFurigana`, `hideMeaning`, `hideConn`, `hideEx` trên `<body>`).
+- URL: `n2g.html?lesson=g3&tab=drill`. Phạm vi luyện: bài đang chọn hoặc từ bài 1 đến bài đang chọn.
 
 ## 5. Khoá tiếng Trung (`zh/`)
 
@@ -288,12 +323,13 @@ Một trang, toàn bộ logic nằm trong `ja/app.js`. (Trước đây là `ja/i
 
 ### 5.8 Bài tập (`exercises.js`)
 
-- `HSK_EXERCISES[lessonId]`, khoảng 22–25 câu mỗi bài (bài số đếm `num` 10 câu), cả hai giáo trình 695 câu. `common.js` gắn vào `lesson.exercises`. Không bắt buộc theo dạng đề HSK; mục tiêu là luyện **đủ mọi từ và mọi điểm ngữ pháp** của bài. Phương án đầu tiên là đáp án đúng.
+- `HSK_EXERCISES[lessonId]`, khoảng 22–25 câu mỗi bài (bài số đếm `num` 10 câu), cả hai giáo trình 755 câu. `common.js` gắn vào `lesson.exercises`. Không bắt buộc theo dạng đề HSK; mục tiêu là luyện **đủ mọi từ và mọi điểm ngữ pháp** của bài. Phương án đầu tiên là đáp án đúng.
   - `["l", câu đọc bằng TTS, [câu đáp đúng, sai…], nghĩa]`: nghe rồi chọn câu đáp.
   - `["c", câu có （　）, [từ đúng, sai…], nghĩa]`: điền chỗ trống.
   - `["r", câu hỏi, [câu trả lời đúng, sai…], nghĩa]`: chọn câu trả lời.
   - `["q", câu trả lời, [câu hỏi đúng, sai…], nghĩa]`: chọn câu hỏi phù hợp.
   - `["t", câu tiếng Việt, [câu tiếng Trung đúng, sai…], giải thích ngữ pháp]`: dịch Việt → Trung; phương án sai thường sai trật tự từ.
+  - `["x", tình huống tiếng Việt, [câu nói đúng, sai…], giải thích]`: tình huống, bạn sẽ nói gì? 2 câu mỗi bài.
   - `["e", [câu đúng, câu sai…], giải thích ngữ pháp]`: chọn câu đúng ngữ pháp.
   - `["j", đoạn văn, câu ★, true|false, nghĩa]`: đúng / sai.
   - `["o", [các cụm theo thứ tự], nghĩa, [thứ tự khác cũng đúng]?]`: sắp xếp câu. Tiếng Trung hay đảo được trạng ngữ thời gian / chủ ngữ, nên hoặc gộp cụm để chỉ còn một thứ tự, hoặc liệt kê các thứ tự khác vào phần tử thứ 4.
@@ -301,7 +337,24 @@ Một trang, toàn bộ logic nằm trong `ja/app.js`. (Trước đây là `ja/i
 - Trang tự thêm phần **Nối từ với nghĩa** (`matchItems`): mọi từ của bài, chia nhóm khoảng 5 từ. Không cần soạn dữ liệu.
 - **Chỉ dùng chữ có trong từ vựng giáo trình**, vì pinyin được sinh tự động: `segmentHanzi` tách từ theo từ dài nhất trong `ALL_WORDS`, chữ lẻ lấy từ `ALL_CHARS` rồi `HANZI_PARTS`. Có áp biến điệu như sách in: 个 → ge, 不 + thanh 4 → bú, 一 → yí/yì (trừ trong số đếm, ngày tháng).
 - Cố gắng chỉ dùng chữ đã học đến bài đó. Sửa xong thì chạy `node tools/check-zh-exercises.js`. Lỗi: sai dạng, chữ ngoài từ vựng, **từ của bài chưa xuất hiện trong câu nào**. Cảnh báo: chữ của bài sau.
+- **Không dùng lại câu mẫu, câu ngữ pháp hay câu bài khoá của bài** (kể cả tiêu đề bài như 你家有几口人？). Đặt ngữ cảnh mới; checker báo lỗi khi câu (tách theo ——) dài từ 6 chữ Hán trùng, chứa hoặc nằm trong câu mẫu.
+- Tab Bài tập có ô "Chữ bài đúng / sai": tắt thì đoạn văn của dạng `j` thành bài nghe (🔊), chữ chỉ hiện sau khi trả lời (class `hideJudge` trên `#drillBody`, lưu ở `hanziJudgeTextHidden`).
 - Tự soạn, không chép sách hay đề thi thật.
+
+## 5b. Khoá tiếng Pháp (`fr/`)
+
+Mục tiêu: nhìn chữ Pháp là đọc được (phát âm, không phải ngữ pháp). Không theo giáo trình nào; mọi nội dung do app tự soạn.
+
+- **Thứ tự script:** `alphabet.html`: `data.js` → `words.js` → `common.js` → `alphabet.js`. `phonics.html`: `data.js` → `common.js` → `phonics.js`. `reading.html`: `words.js` → `common.js` → `reading.js`. `index.html`: `data.js`, `words.js`, script inline đếm số âm/từ/câu.
+- **Ký hiệu trong dữ liệu:** `{…}` = chữ đang học (tô màu, `markedNodes`), `(…)` = chữ câm (bài Chữ câm), `‿` = nối âm trong câu (hiện dấu nối nhỏ, khi đọc/chấm coi là dấu cách), `"từ|nghĩa"` cho ví dụ. `plainFr` bỏ hết ký hiệu trước khi gửi TTS.
+- **Giọng đọc:** `common.js` tự chèn ô "Giọng đọc" + nút Thử vào `.hero` của các trang có nạp nó. Mặc định chọn theo `VOICE_PREFER` (Google français → Audrey → Aurélie → Marie → Thomas → …), giọng fr-FR trước fr-CA, giọng hiệu ứng của macOS (`VOICE_NOVELTY`: Grandpa, Grandma, Jacques, Rocko, Eddy, Reed) xếp cuối. Người dùng chọn thì lưu `frVoiceName`. Người dùng từng chê giọng mặc định "ồm".
+- **`common.js`:** `speak(text, el, rate)` giọng `fr-FR`; `speakSequence` đọc cả đoạn. `checkFrench(target, input, strict)` trả `"ok" | "accent" | "bad"`: bỏ dấu câu, không phân biệt hoa thường, gạch nối = dấu cách, `oe` = `œ`, `’` = `'`. `accentKeyboard` thêm hàng nút é è ê… (Shift = hoa). `renderOptions` dựng nút trắc nghiệm, chỉ tính đúng khi chọn đúng ngay lần đầu. `bindTabs` đọc `?tab=`.
+- **Phần 1 (`alphabet`):** `FR_ALPHABET` (tên chữ, IPA, đọc gần đúng, ví dụ, lưu ý). Tab: Bảng chữ cái, Dấu & chữ ghép (`FR_ACCENTS`, `FR_LIGATURES`, `ACCENT_PAIRS`, cách gõ dấu), Nghe tên chữ (nhiễu ưu tiên `LETTER_CONFUSE`), Nghe đánh vần (đọc tên từng chữ, `ACCENT_SPELL`, chữ đôi = "deux L"), Chọn chữ đúng dấu (`accentVariants` sinh cách viết sai, loại trùng từ có thật trong `KNOWN_WORDS`). TTS đọc tên chữ bằng chính tên (`bé`, `effe`…), riêng Q đọc `"cu"`.
+- **Phần 2 (`phonics`):** `FR_SOUND_GROUPS` = 30 âm, mỗi âm `[id, IPA, đọc gần đúng, cách viết, mẹo, ví dụ]`; mỗi ví dụ có **đúng một** cặp `{}`. Ví dụ của bảng âm cũng là câu hỏi bài "Âm nào?"; `SOUND_PARTNERS` là các cặp âm quá gần (é/è, o/ɔ, ø/œ…) không làm nhiễu của nhau. Ghép vần: `SYL_CONSONANTS` × `SYL_VOWELS`, c → qu, g → gu trước é/i/eu/in (`SYL_SOFT`). Bài tập: Âm nào?, Chữ câm (`SILENT_WORDS`, bấm chọn chữ câm; chữ trong nhóm chữ hay phụ âm đôi không tính câm), Nghe phân biệt (`MINIMAL_PAIRS`, **không** để hai từ đồng âm cùng nhóm), Nối âm (`LIAISON_ITEMS`: z/t/n/v/không nối). Quy tắc đọc là HTML tĩnh trong `phonics.html`.
+- **Chữ → cách đọc** (`FR_SPELLING` trong `data.js`, 7 nhóm, 73 dòng): chiều ngược của bảng âm, nhìn chữ theo vị trí → đọc thế nào. Dòng `[chữ, khi nào, IPA ("∅" = câm), đọc gần đúng, mẹo, [ví dụ], họ?]`; mỗi ví dụ **đúng một** `{}` bao đúng phần đọc bằng IPA của dòng (`f{e}mme` → /a/). Tab "Chữ → cách đọc" có lọc theo nhóm + ô tìm (chỉ khớp tên chữ và phần tô màu). Bài "Đọc chữ": nhiễu lấy cách đọc khác của cùng họ → cùng nhóm, không trùng IPA, nên dòng mới **phải có IPA khác** các dòng cùng nhóm nếu là cách đọc khác. Phụ âm dùng `họ` (c, g, s, x…) để nhiễu cùng chữ.
+- **Nghe riêng từng âm:** `SOUND_SAY` (`data.js`) map IPA → `[chữ cho TTS đọc, ghi chú?]`, vì TTS không đọc được IPA. Ưu tiên từ có thật chỉ gồm đúng âm đó (eau, où, oint, aïe, œil); phụ âm đọc kèm a (chat, rat). `sayButton(ipa, cls, fallback)` trong `phonics.js` biến phiên âm ở Bảng âm, đầu hàng/cột Ghép vần, Chữ → cách đọc và lời giải hai bài Âm nào? / Đọc chữ thành nút 🔊. Thêm âm/IPA mới thì thêm vào `SOUND_SAY` (thiếu thì nút đọc từ ví dụ đầu tiên).
+- **Phần 3 (`reading`):** `FR_WORD_GROUPS` (179 từ, 9 chủ đề) và `FR_SENTENCE_GROUPS` (41 câu), đều `[chữ, IPA, nghĩa]`. IPA viết un = /ɛ̃/ cho khớp bảng âm. Ô chọn chủ đề áp dụng cho Từ vựng, Trắc nghiệm, Nghe & gõ, Flashcard. Trắc nghiệm: chữ → IPA, nghe → chữ, chữ → nghĩa; nhiễu ưu tiên từ giống mặt chữ, loại từ đồng âm (cùng IPA). Ô Phiên âm/Nghĩa là class `hideIpa` / `hideMeaning` trên `<body>`.
+- Thêm từ/câu chỉ cần sửa `words.js`; thêm ví dụ âm sửa `data.js`. Câu có `‿` thì IPA cũng nên có `‿` ở cùng chỗ.
 
 ## 6. Độ tin cậy của nội dung (đọc trước khi sửa dữ liệu)
 
@@ -309,6 +362,8 @@ Một trang, toàn bộ logic nằm trong `ja/app.js`. (Trước đây là `ja/i
 - Âm Hán Việt, nghĩa tiếng Việt, ngữ pháp, mẫu câu, tên và nghĩa của các bộ thủ hiếm đều do người soạn tự viết. Cần rà lại nếu phát hiện sai.
 - Phát âm phụ thuộc giọng đọc TTS của trình duyệt.
 - **Minna no Nihongo I:** danh sách và vị trí từ trong 25 bài được dựng **theo trí nhớ** (978 từ). Đã rà một lượt theo danh sách từ và ngữ pháp của sách bản 2 (đối chiếu bằng trí nhớ, chưa có sách thật): ngữ pháp khớp, chỉ bổ sung một số từ/câu giao tiếp bị thiếu. Từ L10 おく, L12 でも, L15 ごかぞく chưa chắc có trong danh sách của sách. Đã bỏ tên riêng và tên công ty hư cấu của sách. Nghĩa, âm Hán Việt và ngữ pháp do người soạn tự viết. Bài khoá và bài tập do app tự soạn, không chép sách.
+- **Shinkanzen Master N2 Ngữ pháp:** số bài và số mẫu theo trang nhà xuất bản; tên mẫu bài 1–2 đã đối chiếu, các bài còn lại theo trí nhớ (xem §4.4). Giải thích, câu ví dụ và bài tập do app tự soạn.
+- **Tiếng Pháp:** tên chữ, IPA, cách đọc gần đúng theo tiếng Việt, quy tắc, từ, câu và bài tập đều do người soạn tự viết theo hiểu biết chung (IPA theo giọng Pháp chuẩn, có chỗ đơn giản hoá: un = /ɛ̃/). Cách đọc "gần đúng theo tiếng Việt" chỉ là gợi ý. Phát âm dùng TTS nên vần ghép không có nghĩa (bảng Ghép vần) có thể bị đọc chưa chuẩn.
 - **Mimikara Oboeru N2:** danh sách 1160 từ và thứ tự lấy theo mục lục tổng hợp trên mạng (§4.3), chưa so với sách in. Đã soạn lại đủ 14 unit theo mục lục đó (xem §4.3). Từ đã đối chiếu dùng câu ví dụ của sách. Từ chưa đối chiếu thì cụm từ và câu ví dụ là tự soạn. Bài tập, nghĩa và Hán Việt do app tự soạn.
 
 ## 7. Kiểm thử
